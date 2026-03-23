@@ -102,11 +102,8 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx
 
 <!-- ===== FIREBASE ===== -->
 <script>
-// Firebase loaded async – show buttons immediately regardless
-document.addEventListener('DOMContentLoaded', function() {
-  var authOut = document.getElementById('auth-out');
-  if(authOut) authOut.style.display = 'block';
-});
+window.FB = null;
+window._onAuth = null;
 </script>
 <script type="module">
 try {
@@ -121,17 +118,32 @@ try {
   window.FB={
     signIn:()=>signInWithPopup(auth,prov),
     signOut:()=>signOut(auth),
-    onAuth:(cb)=>onAuthStateChanged(auth,cb),
-    save:async(uid,data)=>await setDoc(doc(db,"saves",uid),data),
-    load:async(uid)=>{const s=await getDoc(doc(db,"saves",uid));return s.exists()?s.data():null;}
+    save:async(uid,data)=>{await setDoc(doc(db,"saves",uid),{data:JSON.stringify(data)});},
+    load:async(uid)=>{const s=await getDoc(doc(db,"saves",uid));return s.exists()?JSON.parse(s.data().data):null;}
   };
-  onAuthStateChanged(auth,u=>{
-    if(u && window._onAuth) window._onAuth(u);
-    // do nothing on null – keep buttons visible
+  onAuthStateChanged(auth,user=>{
+    window.currentUser=user||null;
+    if(user){
+      var authOut=document.getElementById('auth-out');
+      var authIn=document.getElementById('auth-in');
+      if(authOut)authOut.style.display='none';
+      if(authIn){authIn.style.display='block';}
+      var who=document.getElementById('auth-who');
+      if(who)who.textContent='👤 '+user.displayName;
+      var pill=document.getElementById('auth-pill');if(pill)pill.style.display='';
+      var disp=document.getElementById('auth-disp');if(disp)disp.textContent=user.displayName.split(' ')[0];
+      var sb=document.getElementById('save-btn');if(sb)sb.style.display='';
+      // Auto-save every 60 seconds
+      if(window._autoSaveInterval)clearInterval(window._autoSaveInterval);
+      window._autoSaveInterval=setInterval(function(){
+        if(window.currentUser&&window.FB&&typeof exportGameState==='function'){
+          window.FB.save(window.currentUser.uid,exportGameState()).catch(()=>{});
+        }
+      },60000);
+    }
   });
-} catch(e) {
-  // Firebase blocked (e.g. Claude.ai iframe) – buttons stay visible, game works offline
-  console.log('Firebase unavailable, running offline.');
+} catch(e){
+  console.log('Firebase unavailable (offline mode).');
 }
 </script>
 
@@ -733,6 +745,12 @@ function endDay(){
     '<div style="margin-top:5px;font-size:11px;color:var(--txt2)">💰 Gesamt: '+G+' CHF | 📅 Tag '+tag+'</div>';
   document.getElementById('dayend-ov').classList.add('on');
   if(tag>=5)checkAch('tag5');if(tag>=15)checkAch('tag15');if(tag>=30)checkAch('tag30');
+  // Auto-save at end of each day
+  if(window.currentUser&&window.FB){
+    window.FB.save(window.currentUser.uid,exportGameState()).then(function(){
+      showMsg('💾 Auto-gespeichert!','#22c55e');
+    }).catch(function(){});
+  }
 }
 function nextDay(){
   document.getElementById('dayend-ov').classList.remove('on');
@@ -1228,9 +1246,25 @@ function showMsg(text,color){
 }
 function spawnFlags(){
   var cont=document.getElementById('flags');if(!cont)return;
-  function mk(){var f=document.createElement('div');var sz=rnd(20,42);var x=Math.random()*100;var dur=rnd(4,8);var rot=(Math.random()-.5)*40;f.style.cssText='position:absolute;left:'+x+'%;top:-60px;font-size:'+sz+'px;animation:flagfall '+dur+'s linear forwards;--r:'+rot+'deg;user-select:none;';f.textContent='🇹🇷';cont.appendChild(f);setTimeout(function(){f.remove();},(dur+2)*1000);}
-  for(var i=0;i<16;i++)setTimeout(mk,i*200);
-  setInterval(mk,400);
+  function mkFlag(){
+    var sz=rnd(28,52);
+    var x=Math.random()*100;
+    var dur=rnd(5,9);
+    var rot=(Math.random()-.5)*35;
+    var div=document.createElement('div');
+    div.style.cssText='position:absolute;left:'+x+'%;top:-70px;width:'+sz+'px;height:'+(sz*0.67)+'px;animation:flagfall '+dur+'s linear forwards;--r:'+rot+'deg;';
+    // SVG Turkish flag
+    div.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" width="100%" height="100%">'
+      +'<rect width="30" height="20" fill="#E30A17"/>'
+      +'<circle cx="10" cy="10" r="6" fill="#fff"/>'
+      +'<circle cx="11.5" cy="10" r="4.8" fill="#E30A17"/>'
+      +'<polygon points="16,10 21,8.5 19.5,10 21,11.5" fill="#fff"/>'
+      +'</svg>';
+    cont.appendChild(div);
+    setTimeout(function(){div.remove();},(dur+2)*1000);
+  }
+  for(var i=0;i<16;i++)setTimeout(mkFlag,i*220);
+  setInterval(mkFlag,420);
 }
 
 // ========= CANVAS =========

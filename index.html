@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dönerläden Simulator</title>
+<style>
+:root{--bg:#1a0800;--bg2:#2a1500;--bg3:#111;--acc:#f97316;--acc2:#fde68a;--grn:#15803d;--grn2:#4ade80;--txt:#fff;--txt2:#aaa;--bdr:#555;--card:#1a1a1a;--pur:#7c3aed;--pur2:#c4b5fd;--red:#7f1d1d;--red2:#ef4444;}
+.t-dark{--bg:#0d0d0d;--bg2:#1a1a1a;--bg3:#0a0a0a;--acc:#6366f1;--acc2:#a5b4fc;}
+.t-ocean{--bg:#0c1a2e;--bg2:#1a3050;--bg3:#0a1525;--acc:#0ea5e9;--acc2:#7dd3fc;--grn:#065f46;--grn2:#34d399;}
+.t-forest{--bg:#0a1f0a;--bg2:#1a3a1a;--bg3:#071407;--acc:#16a34a;--acc2:#86efac;}
+.t-sunset{--bg:#1f0a0a;--bg2:#3a1a0a;--bg3:#120606;--acc:#f43f5e;--acc2:#fda4af;}
+.t-royal{--bg:#0f0a1f;--bg2:#1e1040;--bg3:#080612;--acc:#9333ea;--acc2:#d8b4fe;}
+.t-gold{--bg:#1a1400;--bg2:#2e2200;--bg3:#0f0c00;--acc:#d97706;--acc2:#fcd34d;}
+.t-neon{--bg:#000;--bg2:#0a0a0a;--bg3:#050505;--acc:#00ff88;--acc2:#00ffcc;--grn:#003320;--grn2:#00ff88;}
+.t-sakura{--bg:#1f0a14;--bg2:#3a1428;--bg3:#120608;--acc:#ec4899;--acc2:#fbcfe8;}
+.t-arctic{--bg:#0a1520;--bg2:#152030;--bg3:#060e18;--acc:#38bdf8;--acc2:#e0f2fe;}
+.t-lava{--bg:#1a0500;--bg2:#2e0a00;--bg3:#100300;--acc:#ea580c;--acc2:#fed7aa;--grn:#1a2e00;--grn2:#a3e635;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:13px;}
+.scr{display:none;padding:8px;max-width:980px;margin:0 auto;}
+.scr.on{display:block;}
+.btn{padding:5px 12px;border-radius:9px;border:2px solid var(--acc);background:var(--bg2);color:var(--txt);cursor:pointer;font-size:11px;font-weight:bold;transition:filter .15s;}
+.btn:hover{filter:brightness(1.2);}
+.btn.g{background:var(--grn);border-color:var(--grn2);}
+.btn.d{background:var(--red);border-color:var(--red2);}
+.btn.on{background:var(--grn);border-color:var(--grn2);}
+.btn:disabled{opacity:.35;cursor:default;}
+.btn.xs{padding:3px 7px;font-size:10px;border-radius:7px;}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:10px;}
+.pill{background:var(--bg3);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:bold;border:1px solid var(--bdr);}
+.pill span{color:var(--acc2);}
+#hdr{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-bottom:2px solid var(--acc);padding:6px 10px;margin-bottom:7px;border-radius:12px;flex-wrap:wrap;gap:5px;}
+#daybar{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:5px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.dpbar{flex:1;min-width:80px;height:6px;background:var(--bdr);border-radius:3px;}
+.dpfill{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s;}
+.tabs{display:flex;gap:3px;margin-bottom:5px;flex-wrap:wrap;}
+.tab{padding:4px 10px;border-radius:8px 8px 0 0;border:2px solid var(--bdr);background:var(--bg2);color:var(--txt2);cursor:pointer;font-size:11px;font-weight:bold;}
+.tab.on{border-color:var(--acc);color:var(--acc2);}
+.tp{display:none;}.tp.on{display:block;}
+#wbox{background:var(--bg3);border-radius:10px;padding:6px;margin-bottom:6px;}
+#wlist{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;max-height:105px;overflow-y:auto;}
+.wk{background:var(--bg2);border:2px solid var(--bdr);border-radius:9px;padding:4px 8px;font-size:10px;cursor:pointer;min-width:85px;transition:border-color .15s;}
+.wk:hover{border-color:var(--acc);}
+.wk.ak{border-color:var(--acc2);}
+.wk.as{border-color:var(--pur);cursor:default;}
+.wk.vp{border-color:#ffd700;}
+.wk.st{border-color:var(--grn2);}
+.gb{height:3px;background:var(--bdr);border-radius:2px;margin-top:2px;}
+.gf{height:3px;border-radius:2px;}
+#cbox{background:var(--bg3);border:1px solid var(--bdr);border-radius:11px;height:135px;overflow-y:auto;padding:6px;margin-bottom:5px;display:flex;flex-direction:column;gap:3px;}
+.mk{align-self:flex-start;background:var(--bg2);border:1px solid var(--acc);border-radius:11px 11px 11px 0;padding:4px 8px;max-width:82%;font-size:11px;}
+.mi{align-self:flex-end;background:var(--grn);border:1px solid var(--grn2);border-radius:11px 11px 0 11px;padding:4px 8px;max-width:82%;font-size:11px;}
+.ms{align-self:center;color:var(--txt2);font-size:10px;background:var(--bg2);padding:2px 6px;border-radius:9px;font-style:italic;}
+.msu{align-self:center;background:var(--bg3);border:1px solid var(--grn2);border-radius:9px;padding:3px 8px;font-size:10px;color:var(--grn2);max-width:94%;}
+.kn{font-size:9px;color:var(--acc2);font-weight:bold;margin-bottom:1px;}
+#abtns{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;}
+#marea{display:flex;gap:7px;align-items:flex-start;}
+#vbox{flex:0 0 155px;background:var(--bg3);border:2px solid var(--acc);border-radius:11px;padding:6px;text-align:center;}
+#pbox{flex:1;background:var(--bg2);border:1px solid var(--bdr);border-radius:11px;padding:8px;}
+.sch{margin-bottom:5px;}
+.sch h4{font-size:10px;color:var(--txt2);margin-bottom:2px;}
+.brow{display:flex;flex-wrap:wrap;gap:3px;}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;}
+.magrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:6px;}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;}
+.mac{background:var(--bg2);border:2px solid var(--pur);border-radius:11px;padding:8px;}
+.mab{height:5px;background:var(--bdr);border-radius:3px;margin:3px 0;}
+.mabf{height:5px;border-radius:3px;background:var(--pur);}
+.acc{background:var(--card);border:2px solid var(--bdr);border-radius:11px;padding:8px;text-align:center;}
+.acc.ul{border-color:#ffd700;background:var(--bg2);}
+.tcard{border:2px solid var(--bdr);border-radius:11px;padding:8px;cursor:pointer;transition:transform .15s;}
+.tcard:hover{transform:scale(1.04);}
+.tcard.on{border-color:#ffd700;}
+/* MAP */
+#map-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:990;align-items:center;justify-content:center;}
+#map-ov.on{display:flex;}
+#map-box{background:var(--bg2);border:2px solid var(--acc);border-radius:16px;padding:18px;max-width:680px;width:95%;max-height:88vh;overflow-y:auto;}
+.msc{background:var(--bg3);border:2px solid var(--bdr);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:all .2s;}
+.msc:hover:not(.lk){border-color:var(--acc);transform:translateY(-2px);}
+.msc.ow{border-color:var(--grn2);}
+.msc.ac{border-color:var(--acc2);box-shadow:0 0 12px var(--acc)44;}
+.msc.lk{opacity:.45;cursor:default;}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;}
+/* OVERLAYS */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:991;align-items:center;justify-content:center;}
+.ov.on{display:flex;}
+.ovbox{background:var(--bg2);border:2px solid var(--acc);border-radius:16px;padding:22px 26px;max-width:400px;width:92%;text-align:center;}
+/* START */
+#sscr{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,var(--bg),#3a1000,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+#msg-t{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:7px 18px;border-radius:28px;font-size:13px;font-weight:bold;color:#fff;z-index:9998;white-space:nowrap;box-shadow:0 4px 20px #0009;}
+#ap{display:none;position:fixed;top:60px;right:12px;background:var(--bg2);border:2px solid #ffd700;border-radius:12px;padding:9px 14px;z-index:994;min-width:170px;text-align:center;}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes flagfall{0%{transform:translateY(-60px) rotate(var(--r));opacity:1}100%{transform:translateY(110vh) rotate(var(--r));opacity:.6}}
+@keyframes ap{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+
+<!-- ===== FIREBASE ===== -->
+<script>
+// Firebase loaded async – show buttons immediately regardless
+document.addEventListener('DOMContentLoaded', function() {
+  var authOut = document.getElementById('auth-out');
+  if(authOut) authOut.style.display = 'block';
+});
+</script>
+<script type="module">
+try {
+  const {initializeApp} = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
+  const {getFirestore,doc,setDoc,getDoc} = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+  const cfg={apiKey:"AIzaSyDreg_vWcgPiTBecosjNc6_p4wLEUwLhFM",authDomain:"doenerlade.firebaseapp.com",projectId:"doenerlade",storageBucket:"doenerlade.firebasestorage.app",messagingSenderId:"437257988565",appId:"1:437257988565:web:4b5dd973358c59691d755c"};
+  const app=initializeApp(cfg);
+  const auth=getAuth(app);
+  const db=getFirestore(app);
+  const prov=new GoogleAuthProvider();
+  window.FB={
+    signIn:()=>signInWithPopup(auth,prov),
+    signOut:()=>signOut(auth),
+    onAuth:(cb)=>onAuthStateChanged(auth,cb),
+    save:async(uid,data)=>await setDoc(doc(db,"saves",uid),data),
+    load:async(uid)=>{const s=await getDoc(doc(db,"saves",uid));return s.exists()?s.data():null;}
+  };
+  onAuthStateChanged(auth,u=>{
+    if(u && window._onAuth) window._onAuth(u);
+    // do nothing on null – keep buttons visible
+  });
+} catch(e) {
+  // Firebase blocked (e.g. Claude.ai iframe) – buttons stay visible, game works offline
+  console.log('Firebase unavailable, running offline.');
+}
+</script>
+
+<!-- ===== START SCREEN ===== -->
+<div id="sscr">
+  <div style="font-size:58px;animation:spin 4s linear infinite;margin-bottom:8px;position:relative;z-index:1">🥙</div>
+  <h1 style="color:var(--acc2);font-size:22px;margin-bottom:3px;position:relative;z-index:1">Dönerläden Simulator</h1>
+  <p style="color:var(--txt2);font-size:11px;margin-bottom:16px;position:relative;z-index:1">🇹🇷 Das ultimative Döner-Erlebnis</p>
+  <div style="background:var(--bg2);border:2px solid var(--acc);border-radius:15px;padding:18px 22px;max-width:340px;width:100%;text-align:center;position:relative;z-index:1">
+    <div id="auth-out">
+      <p style="font-size:11px;color:var(--txt2);margin-bottom:8px">Fortschritt speichern mit Google:</p>
+      <button class="btn g" onclick="googleLogin()" style="width:100%;margin-bottom:7px;padding:10px;font-size:13px">🔐 Mit Google anmelden</button>
+      <button class="btn" onclick="skipAuth()" style="width:100%;font-size:11px">Ohne Konto spielen</button>
+    </div>
+    <div id="auth-in" style="display:none">
+      <div id="auth-who" style="font-size:12px;color:var(--acc2);margin-bottom:10px"></div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+        <button class="btn g" onclick="startWithSave()">▶️ Fortsetzen</button>
+        <button class="btn" onclick="startFresh()">🆕 Neu starten</button>
+        <button class="btn d xs" onclick="googleLogout()">Abmelden</button>
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--txt2);margin-top:12px;line-height:1.8">
+      🗺️ Karte mit 6 verschiedenen Läden<br>
+      ⏰ Tagesablauf · Rush Hours · Wetter<br>
+      👑 VIP &amp; Stammkunden · Achievements<br>
+      🎨 10 Farbthemen · 💾 Cloud-Speichern
+    </div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:11px;font-size:19px;position:relative;z-index:1">
+    <span style="animation:bounce 1s infinite 0s;display:inline-block">🫓</span>
+    <span style="animation:bounce 1s infinite .15s;display:inline-block">🍅</span>
+    <span style="animation:bounce 1s infinite .3s;display:inline-block">🥩</span>
+    <span style="animation:bounce 1s infinite .45s;display:inline-block">🧄</span>
+    <span style="animation:bounce 1s infinite .6s;display:inline-block">🥬</span>
+  </div>
+  <div id="flags" style="position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0"></div>
+  <div style="position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);padding:5px;text-align:center;font-size:10px;color:var(--txt2);z-index:1">
+    © 2026 <b style="color:var(--acc2)">Dönerläden Simulator</b> | All Rights Reserved | 🇹🇷
+  </div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div id="gscr" class="scr">
+  <div id="hdr">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+      <span style="font-size:15px;font-weight:bold;color:var(--acc2)" id="shop-title">🥙 Laden</span>
+      <button class="btn xs" onclick="openMap()">🗺️ Karte</button>
+    </div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+      <div class="pill">💰 <span id="sg">0</span> CHF</div>
+      <div class="pill">📅 Tag <span id="stag">1</span></div>
+      <div class="pill">👥 <span id="sb">0</span></div>
+      <div class="pill">⭐ <span id="sbew">☆☆☆</span></div>
+      <div class="pill" id="auth-pill" style="display:none">👤 <span id="auth-disp"></span></div>
+      <button class="btn xs g" id="save-btn" onclick="saveGame()" style="display:none">💾 Speichern</button>
+      <button class="btn xs" onclick="openMenu()">☰</button>
+    </div>
+  </div>
+
+  <div id="daybar">
+    <span style="font-size:11px;font-weight:bold;color:var(--acc2)" id="phase-lbl">🌅 Morgen</span>
+    <div class="dpbar"><div class="dpfill" id="dpf" style="width:0%"></div></div>
+    <span style="font-size:10px;color:var(--txt2)" id="phase-time">0:00</span>
+    <span style="font-size:11px" id="wlbl">☀️ Sonnig</span>
+    <span style="font-size:11px;color:var(--red2);font-weight:bold;animation:pulse 1s infinite" id="rushlbl"></span>
+    <span style="font-size:10px;color:var(--acc2)" id="adlbl"></span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" onclick="showTab('spielen',this)">🥙 Spielen</div>
+    <div class="tab" onclick="showTab('personal',this)">👨‍🍳 Personal</div>
+    <div class="tab" onclick="showTab('shop',this)">🛒 Shop</div>
+    <div class="tab" onclick="showTab('ach',this)">🏆 Erfolge</div>
+    <div class="tab" onclick="showTab('themes',this)">🎨 Themes</div>
+    <div class="tab" onclick="showTab('stats',this)">📊 Stats</div>
+  </div>
+
+  <!-- SPIELEN -->
+  <div id="tp-spielen" class="tp on">
+    <div id="wbox"><div style="color:var(--acc2);font-size:10px;font-weight:bold">👥 Warteschlange – anklicken</div><div id="wlist"></div></div>
+    <div id="cbox"></div>
+    <div id="abtns"></div>
+    <div id="marea">
+      <div id="vbox">
+        <div style="color:var(--acc2);font-size:10px;margin-bottom:3px;font-weight:bold">🍽️ Gericht</div>
+        <div id="itabs" style="display:flex;gap:3px;margin-bottom:3px;flex-wrap:wrap;justify-content:center"></div>
+        <canvas id="mc" width="145" height="155"></canvas>
+      </div>
+      <div id="pbox">
+        <div style="color:var(--acc2);font-size:11px;margin-bottom:5px;font-weight:bold" id="ptitle">🔪 Zubereiten</div>
+        <div id="sd">
+          <div class="sch"><h4>1 – Fleisch</h4><button class="btn xs" id="spb" onclick="schneideFleisch()">🔪 Fleisch schneiden</button></div>
+          <div class="sch"><h4>2 – Brot</h4><div class="brow">
+            <button class="btn xs" onclick="setBrot('fladen',this)">🫓 Fladenbrot (11)</button>
+            <button class="btn xs" onclick="setBrot('durum',this)">🌯 Dürüm (12)</button>
+            <button class="btn xs" onclick="setBrot('teller',this)">🍽️ Teller (17)</button>
+          </div></div>
+          <div class="sch"><h4>3 – Soße</h4><div class="brow" id="ssbtn">
+            <button class="btn xs" onclick="setSoss('keine',this)">🚫 Keine</button>
+            <button class="btn xs" onclick="setSoss('knobi',this)">🧄 Knoblauch</button>
+            <button class="btn xs" onclick="setSoss('joghurt',this)">🥛 Joghurt</button>
+          </div></div>
+          <div class="sch"><h4>Scharf?</h4><button class="btn xs" id="schb" onclick="toggleScharf(this)">🌶️ Scharf</button></div>
+          <div class="sch"><h4>4 – Zutaten</h4><div class="brow">
+            <button class="btn xs" onclick="toggleZ('salat',this)">🥬 Salat</button>
+            <button class="btn xs" onclick="toggleZ('tomate',this)">🍅 Tomate</button>
+            <button class="btn xs" onclick="toggleZ('gurke',this)">🥒 Gurke</button>
+            <button class="btn xs" onclick="toggleZ('zwiebel',this)">🧅 Zwiebel</button>
+            <button class="btn xs" onclick="toggleZ('rotkraut',this)">🫐 Rotkraut</button>
+            <button class="btn xs" onclick="toggleZ('mais',this)">🌽 Mais</button>
+          </div></div>
+        </div>
+        <div id="sp" style="display:none">
+          <div class="sch"><h4>Pizza-Sorte</h4><div class="brow" id="pzbtn">
+            <button class="btn xs" onclick="setPizza('margherita',this)">🍅 Margherita</button>
+            <button class="btn xs" onclick="setPizza('salami',this)">🥩 Salami</button>
+            <button class="btn xs" onclick="setPizza('vierkaese',this)">🧀 4 Käse</button>
+            <button class="btn xs" onclick="setPizza('kebab',this)">🥙 Kebab</button>
+          </div></div>
+          <div class="sch"><h4>Größe</h4><div class="brow" id="grbtn">
+            <button class="btn xs" onclick="setGroesse('klein',this)">S (8)</button>
+            <button class="btn xs" onclick="setGroesse('mittel',this)">M (12)</button>
+            <button class="btn xs" onclick="setGroesse('gross',this)">L (16)</button>
+          </div></div>
+        </div>
+        <div id="spi" style="display:none">
+          <div class="sch"><h4>Pide-Sorte</h4><div class="brow" id="pibtn">
+            <button class="btn xs" onclick="setPide('kebab',this)">🥙 Kebab Pide (14)</button>
+            <button class="btn xs" onclick="setPide('sucuk',this)">🌭 Sucuk Pide (13)</button>
+            <button class="btn xs" onclick="setPide('kaese',this)">🧀 Käse Pide (12)</button>
+          </div></div>
+        </div>
+        <div id="sl" style="display:none">
+          <div class="sch"><h4>Lahmacun – Anzahl</h4><div class="brow" id="lmbtn">
+            <button class="btn xs" onclick="setLahmacun(3,this)">3 Stück (9)</button>
+            <button class="btn xs" onclick="setLahmacun(5,this)">5 Stück (14)</button>
+            <button class="btn xs" onclick="setLahmacun(7,this)">7 Stück (18)</button>
+          </div></div>
+        </div>
+        <div id="sgt" style="display:none">
+          <div class="sch"><h4>Getränke (mehrere möglich)</h4><div class="brow" id="gtbtn">
+            <button class="btn xs" onclick="toggleGT('cola',this)">🥤 Cola (3)</button>
+            <button class="btn xs" onclick="toggleGT('wasser',this)">💧 Wasser (2)</button>
+            <button class="btn xs" onclick="toggleGT('ayran',this)">🥛 Ayran (3)</button>
+            <button class="btn xs" onclick="toggleGT('fanta',this)">🟠 Fanta (3)</button>
+            <button class="btn xs" onclick="toggleGT('redbull',this)">⚡ Red Bull (5)</button>
+          </div></div>
+        </div>
+        <div id="sbk" style="display:none">
+          <div class="sch"><h4>Backware wählen</h4><div class="brow" id="bkbtn">
+            <button class="btn xs" onclick="setBakery('simit',this)">🥯 Simit (3)</button>
+            <button class="btn xs" onclick="setBakery('borek',this)">🥐 Börek (6)</button>
+            <button class="btn xs" onclick="setBakery('pogaca',this)">🫓 Poğaça (4)</button>
+            <button class="btn xs" onclick="setBakery('baklava',this)">🍯 Baklava (8)</button>
+          </div></div>
+        </div>
+        <div id="sic" style="display:none">
+          <div class="sch"><h4>Eissorte</h4><div class="brow" id="icbtn">
+            <button class="btn xs" onclick="setIcecream('vanilla',this)">🍦 Vanille (4)</button>
+            <button class="btn xs" onclick="setIcecream('schokolade',this)">🍫 Schoko (4)</button>
+            <button class="btn xs" onclick="setIcecream('erdbeere',this)">🍓 Erdbeere (4)</button>
+            <button class="btn xs" onclick="setIcecream('pistazie',this)">🟢 Pistazie (5)</button>
+            <button class="btn xs" onclick="setIcecream('mango',this)">🥭 Mango (5)</button>
+          </div></div>
+          <div class="sch"><h4>Kugeln</h4><div class="brow" id="icscbtn">
+            <button class="btn xs" onclick="setIceScoops(1,this)">1 Kugel (4)</button>
+            <button class="btn xs" onclick="setIceScoops(2,this)">2 Kugeln (7)</button>
+            <button class="btn xs" onclick="setIceScoops(3,this)">3 Kugeln (9)</button>
+          </div></div>
+        </div>
+        <button class="btn g" style="width:100%;margin-top:6px;padding:8px;font-size:12px" onclick="servieren()">✅ Servieren!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONAL -->
+  <div id="tp-personal" class="tp">
+    <div style="color:var(--acc2);font-size:11px;font-weight:bold;margin-bottom:7px">👨‍🍳 Mitarbeiter in <span id="ma-laden-name">diesem Laden</span></div>
+    <div class="magrid" id="magrid"><p style="color:var(--txt2);font-size:11px">Keine Mitarbeiter. Im Shop kaufen!</p></div>
+  </div>
+
+  <!-- SHOP -->
+  <div id="tp-shop" class="tp"><div class="sgrid" id="sgrid"></div></div>
+
+  <!-- ACHIEVEMENTS -->
+  <div id="tp-ach" class="tp">
+    <div style="color:var(--acc2);font-size:11px;font-weight:bold;margin-bottom:7px">🏆 Achievements – <span id="ac-done">0</span>/<span id="ac-tot">0</span></div>
+    <div class="agrid" id="agrid"></div>
+  </div>
+
+  <!-- THEMES -->
+  <div id="tp-themes" class="tp">
+    <div style="color:var(--acc2);font-size:11px;font-weight:bold;margin-bottom:7px">🎨 Farbthema wählen</div>
+    <div class="tgrid" id="tgrid"></div>
+  </div>
+
+  <!-- STATS -->
+  <div id="tp-stats" class="tp">
+    <div style="color:var(--acc2);font-size:12px;font-weight:bold;margin-bottom:8px">📊 Statistiken</div>
+    <div class="sgrid" id="statsbox"></div>
+  </div>
+</div>
+
+<!-- ===== MAP ===== -->
+<div id="map-ov">
+  <div id="map-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-size:16px;font-weight:bold;color:var(--acc2)">🗺️ Karte – Läden</span>
+      <button class="btn xs d" onclick="closeMap()">✕ Schließen</button>
+    </div>
+    <div style="font-size:11px;color:var(--txt2);margin-bottom:10px">Klicke auf einen Laden um ihn zu kaufen oder zu betreten.</div>
+    <div class="map-grid" id="map-grid"></div>
+  </div>
+</div>
+
+<!-- ===== MENU OVERLAY ===== -->
+<div id="menu-ov" class="ov">
+  <div class="ovbox">
+    <div style="font-size:38px;margin-bottom:6px">🥙</div>
+    <h2 style="color:var(--acc2);margin-bottom:4px">Pausiert</h2>
+    <div id="pause-info" style="color:var(--txt2);font-size:11px;margin-bottom:16px"></div>
+    <button class="btn g" style="width:100%;margin-bottom:8px;padding:10px" onclick="closeMenu()">▶️ Weiterspielen</button>
+    <button class="btn" style="width:100%;margin-bottom:8px;padding:10px;border-color:var(--acc)" onclick="neustarten()">🔄 Neu starten</button>
+    <button class="btn" style="width:100%;padding:10px;border-color:var(--pur);background:var(--bg3)" onclick="zuStartmenu()">🏠 Hauptmenü</button>
+  </div>
+</div>
+
+<!-- ===== DAY END ===== -->
+<div id="dayend-ov" class="ov">
+  <div class="ovbox">
+    <div style="font-size:36px;margin-bottom:6px">📊</div>
+    <h2 style="color:var(--acc2);margin-bottom:12px">Tagesabrechnung – Tag <span id="abr-tag">1</span></h2>
+    <div id="abr-txt" style="font-size:12px;line-height:2;margin-bottom:14px;text-align:left"></div>
+    <button class="btn g" style="padding:10px 28px" onclick="nextDay()">☀️ Nächster Tag</button>
+  </div>
+</div>
+
+<!-- BUY SHOP OVERLAY -->
+<div id="buy-ov" class="ov">
+  <div class="ovbox">
+    <div id="buy-ico" style="font-size:44px;margin-bottom:6px"></div>
+    <h2 style="color:var(--acc2);margin-bottom:4px" id="buy-name"></h2>
+    <p style="color:var(--txt2);font-size:11px;margin-bottom:12px" id="buy-desc"></p>
+    <div style="font-size:13px;color:var(--acc2);margin-bottom:14px;font-weight:bold" id="buy-price"></div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn g" id="buy-confirm" onclick="confirmBuyShop()">✅ Kaufen</button>
+      <button class="btn d" onclick="closeBuyOv()">✕ Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACH POPUP -->
+<div id="ap"><div id="ap-ico" style="font-size:22px"></div><div style="color:#ffd700;font-weight:bold;font-size:12px">Achievement!</div><div style="font-size:11px" id="ap-name"></div></div>
+
+<!-- MSG TOAST -->
+<div id="msg-t"></div>
+
+<!-- CHEAT -->
+<div style="position:fixed;bottom:8px;right:8px;z-index:999">
+  <input id="cheat" type="text" maxlength="10" placeholder="🔑" autocomplete="off"
+    style="width:46px;padding:3px 5px;border-radius:8px;border:1px solid var(--bdr);background:rgba(0,0,0,.4);color:var(--txt2);font-size:11px;outline:none;text-align:center"
+    oninput="if(this.value=='67'){addGeld(500);showMsg('💰 +500 CHF!','#f59e0b');this.value=''}">
+</div>
+
+<script>
+// ========= DATA =========
+var THEMES=[
+  {id:'default', name:'Döner Classic', bg:'#1a0800',acc:'#f97316',acc2:'#fde68a',preview:'🟠'},
+  {id:'t-dark',  name:'Dark Mode',    bg:'#0d0d0d',acc:'#6366f1',acc2:'#a5b4fc',preview:'🟣'},
+  {id:'t-ocean', name:'Ocean',        bg:'#0c1a2e',acc:'#0ea5e9',acc2:'#7dd3fc',preview:'🔵'},
+  {id:'t-forest',name:'Forest',       bg:'#0a1f0a',acc:'#16a34a',acc2:'#86efac',preview:'🟢'},
+  {id:'t-sunset',name:'Sunset',       bg:'#1f0a0a',acc:'#f43f5e',acc2:'#fda4af',preview:'🌅'},
+  {id:'t-royal', name:'Royal',        bg:'#0f0a1f',acc:'#9333ea',acc2:'#d8b4fe',preview:'👑'},
+  {id:'t-gold',  name:'Gold',         bg:'#1a1400',acc:'#d97706',acc2:'#fcd34d',preview:'✨'},
+  {id:'t-neon',  name:'Neon',         bg:'#000000',acc:'#00ff88',acc2:'#00ffcc',preview:'💚'},
+  {id:'t-sakura',name:'Sakura',       bg:'#1f0a14',acc:'#ec4899',acc2:'#fbcfe8',preview:'🌸'},
+  {id:'t-lava',  name:'Lava',         bg:'#1a0500',acc:'#ea580c',acc2:'#fed7aa',preview:'🌋'},
+];
+var currentTheme='default';
+
+// Shop definitions
+var SHOP_DEFS=[
+  {id:'doener1',name:"Döner Haus",ico:'🥙',desc:'Dein erstes Döner-Restaurant.',cost:0,foods:['doener'],district:'Mitte',miete:40,color:'#8B2500'},
+  {id:'doener2',name:"Döner Palace",ico:'🥙',desc:'Größeres Döner-Lokal mit mehr Platz.',cost:800,foods:['doener','pide','lahmacun','getraenk'],district:'Altstadt',miete:80,color:'#8B2500'},
+  {id:'pizza1', name:"Pizza Roma",ico:'🍕',desc:'Echte italienische Pizza.',cost:500,foods:['pizza','getraenk'],district:'Hafen',miete:60,color:'#8B0000'},
+  {id:'kebab1', name:"Kebab King",ico:'🥩',desc:'Alles rund um Kebab – Pide, Lahmacun und mehr.',cost:600,foods:['doener','pide','lahmacun'],district:'Bahnhof',miete:70,color:'#5a1a00'},
+  {id:'bakery1',name:"Türk Fırını",ico:'🥐',desc:'Türkische Bäckerei mit Simit, Börek & Baklava.',cost:700,foods:['bakery','getraenk'],district:'Bosporus',miete:65,color:'#3a2200'},
+  {id:'ice1',   name:"Dondurma",ico:'🍦',desc:'Türkisches Eis – alle Sorten.',cost:400,foods:['icecream','getraenk'],district:'Park',miete:45,color:'#1a3a5a'},
+];
+
+var BROTE={fladen:{name:'Fladenbrot',emoji:'🫓',preis:11},durum:{name:'Dürüm',emoji:'🌯',preis:12},teller:{name:'Teller',emoji:'🍽️',preis:17}};
+var SOSSEN={keine:{name:'Keine',emoji:'🚫',color:null},knobi:{name:'Knoblauch',emoji:'🧄',color:'#fffde0',drip:'#e8d84a'},joghurt:{name:'Joghurt',emoji:'🥛',color:'#f0f0f0',drip:'#d0d0d0'}};
+var ZUTATEN={salat:{name:'Salat',emoji:'🥬',color:'#3cb371'},tomate:{name:'Tomate',emoji:'🍅',color:'#e03030'},gurke:{name:'Gurke',emoji:'🥒',color:'#5db85d'},zwiebel:{name:'Zwiebel',emoji:'🧅',color:'#c0a0d8'},rotkraut:{name:'Rotkraut',emoji:'🫐',color:'#7b2d8b'},mais:{name:'Mais',emoji:'🌽',color:'#f5d020'}};
+var PIZZAS={margherita:{name:'Margherita',emoji:'🍅',preis:{klein:8,mittel:12,gross:16}},salami:{name:'Salami',emoji:'🥩',preis:{klein:9,mittel:13,gross:17}},vierkaese:{name:'4 Käse',emoji:'🧀',preis:{klein:10,mittel:14,gross:18}},kebab:{name:'Kebab Pizza',emoji:'🥙',preis:{klein:10,mittel:14,gross:18}}};
+var PIDE={kebab:{name:'Kebab Pide',emoji:'🥙',preis:14},sucuk:{name:'Sucuk Pide',emoji:'🌭',preis:13},kaese:{name:'Käse Pide',emoji:'🧀',preis:12}};
+var LAHMACUN_P={3:9,5:14,7:18};
+var GETRAENKE={cola:{name:'Cola',emoji:'🥤',preis:3,color:'#8B0000'},wasser:{name:'Wasser',emoji:'💧',preis:2,color:'#4488cc'},ayran:{name:'Ayran',emoji:'🥛',preis:3,color:'#dddddd'},fanta:{name:'Fanta',emoji:'🟠',preis:3,color:'#cc6600'},redbull:{name:'Red Bull',emoji:'⚡',preis:5,color:'#1a3a8a'}};
+var BAKERY={simit:{name:'Simit',emoji:'🥯',preis:3},borek:{name:'Börek',emoji:'🥐',preis:6},pogaca:{name:'Poğaça',emoji:'🫓',preis:4},baklava:{name:'Baklava',emoji:'🍯',preis:8}};
+var ICECREAM={vanilla:{name:'Vanille',emoji:'🍦',preis:4},schokolade:{name:'Schoko',emoji:'🍫',preis:4},erdbeere:{name:'Erdbeere',emoji:'🍓',preis:4},pistazie:{name:'Pistazie',emoji:'🟢',preis:5},mango:{name:'Mango',emoji:'🥭',preis:5}};
+var ICESCOOPS_P={1:4,2:7,3:9};
+
+var PHASES=[
+  {name:'🌅 Morgen',   spawnBase:22000, mult:0.9},  // 7–11: ruhig
+  {name:'☀️ Mittag',   spawnBase:22000, mult:2.8},  // 11–15: Ansturm
+  {name:'🌆 Abend',    spawnBase:22000, mult:1.8},  // 15–20: mittel
+  {name:'🌙 Nacht',    spawnBase:22000, mult:0.3},  // 20–7: leise
+];
+var WETTER=[
+  {name:'Sonnig', ico:'☀️',bonus:1.0},
+  {name:'Bewölkt',ico:'⛅',bonus:1.15},
+  {name:'Regen',  ico:'🌧️',bonus:1.5},
+  {name:'Sturm',  ico:'⛈️',bonus:1.8},
+];
+var MA_PREISE=[50,100,150,200,250,300,400,500];
+var NAMEN=['Ali','Fatima','Mehmet','Ayşe','Omar','Hana','Cem','Tariq','Yusuf','Leyla','Ibrahim','Zeynep','Hassan','Meryem','Karim','Nadia','Bilal','Esra','Mustafa','Rania','Amir','Yasmin','Selim','Emre','Buse','Kemal','Selin','Deniz','Elif','Burak','Merve','Tolga','Serkan','Nur','Onur','Bertan','Janine','Kevin','Sarah','Lisa','Anna','Luca','Mira','Jana','Bernd','Marco','Elena','Yuki','Mia','Leon','Felix','Lukas','Noah','Emma','Sophia','Hannah','Julia','Lara','Chiara','Matteo','Aarav','Priya','Raj','Ananya','Rohan','Divya','Zara','Aisha','Hamid','Samira','Rachid','Amira','Yassine','Kenza','Kofi','Amara','Kwame','Adaeze','Emeka','Mateusz','Kasia','Dmitri','Natasha','Ivan','Olga','Layla','Reza','Nour','Sami','Lina','Tarek','Hina','Yara','Faisal','Soraya','Ceylan','Berk','Nihal'];
+var EMOJIS=['👨','👩','🧔','👱','🧑','🧓','👩‍🦱','👨‍🦱'];
+var MA_NAMEN=['Hassan','Yuki','Marco','Elena','Tariq','Mia','Leon','Selin','Kemal','Rania','Burak','Sofia','Cem','Jana','Omar'];
+var MA_EMOJIS=['👨‍🍳','👩‍🍳','🧑‍🍳'];
+var ACHIEVEMENTS=[
+  {id:'first',    ico:'🥙',name:'Erster Döner!',    desc:'Serviere deinen ersten Kunden',done:false},
+  {id:'bed10',    ico:'🏅',name:'10 Kunden',         desc:'Bediene 10 Kunden',done:false},
+  {id:'bed50',    ico:'🏆',name:'50 Kunden',         desc:'Bediene 50 Kunden',done:false},
+  {id:'bed100',   ico:'👑',name:'100 Kunden',        desc:'Bediene 100 Kunden',done:false},
+  {id:'bed500',   ico:'🌟',name:'500 Kunden',        desc:'Bediene 500 Kunden',done:false},
+  {id:'g500',     ico:'💰',name:'500 CHF',           desc:'Verdiene 500 CHF',done:false},
+  {id:'g2000',    ico:'💵',name:'2000 CHF',          desc:'Verdiene 2000 CHF',done:false},
+  {id:'g10000',   ico:'💎',name:'10000 CHF',         desc:'Verdiene 10000 CHF',done:false},
+  {id:'vip',      ico:'👑',name:'VIP-Service',       desc:'Bediene einen VIP-Kunden',done:false},
+  {id:'stamm',    ico:'💚',name:'Stammkunde',        desc:'Bediene einen Stammkunden',done:false},
+  {id:'perfekt',  ico:'⭐',name:'Perfekte Serie',    desc:'5 perfekte Bestellungen in Folge',done:false},
+  {id:'tag5',     ico:'📅',name:'5 Tage',            desc:'Überlebe 5 Tage',done:false},
+  {id:'tag15',    ico:'📅',name:'15 Tage',           desc:'Überlebe 15 Tage',done:false},
+  {id:'tag30',    ico:'🗓️',name:'1 Monat',          desc:'Überlebe 30 Tage',done:false},
+  {id:'ma',       ico:'👨‍🍳',name:'Chef',             desc:'Stelle ersten Mitarbeiter ein',done:false},
+  {id:'ma5',      ico:'👨‍🍳',name:'Team',             desc:'5 Mitarbeiter gleichzeitig',done:false},
+  {id:'shop2',    ico:'🏪',name:'Expansion',         desc:'Kaufe zweiten Laden',done:false},
+  {id:'shop3',    ico:'🏬',name:'Kette',             desc:'Kaufe dritten Laden',done:false},
+  {id:'rush',     ico:'🔥',name:'Rush Hour!',        desc:'Überlebe eine Rush Hour',done:false},
+  {id:'tip100',   ico:'🙏',name:'Großzügig',         desc:'100 CHF Trinkgeld gesamt',done:false},
+  {id:'bakery',   ico:'🥐',name:'Bäcker',            desc:'Verkaufe aus der Bäckerei',done:false},
+  {id:'ice',      ico:'🍦',name:'Eisverkäufer',      desc:'Verkaufe Eis',done:false},
+];
+
+// ========= STATE =========
+var G=0,BED=0,BSTERNE=0,BANZ=0,TIP_TOTAL=0,TOTAL_EINNAHMEN=0;
+var tag=1,dayTick=0,DAY_LEN=240;
+var phaseIdx=0,isRush=false,rushTimer=0;
+var tagEin=0,tagKunden=0;
+var wetterIdx=0,werbungTicks=0;
+var perfektStreak=0;
+var stammkunden={};
+var paused=false;
+var idC=0,maIdC=0;
+var currentShopId='doener1';
+var ownedShops=['doener1'];
+var shopKunden={},shopMA={},shopGeduld={};
+var aktivKundeId=null,phase='warten';
+var prepItems=[],prepIdx=0;
+var lastSpawn={};
+var timers=[];
+var canvas,ctx;
+var currentUser=null;
+var buyingShopId=null;
+var TOTAL_SHOPS_BOUGHT=0;
+
+// Stats tracking
+var STATS={totalDays:0,totalRevenue:0,totalCustomers:0,bestDay:0,totalTip:0,rushSurvived:0};
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[rnd(0,arr.length-1)];}
+function rndS(s,r){var n=typeof s==='string'?s.charCodeAt(0):s;return((n*9301+49297)%233280/233280-.5)*r*2;}
+
+// ========= FIREBASE AUTH =========
+window._onAuth=function(user){
+  currentUser=user;
+  if(!user) return;
+  var authOut=document.getElementById('auth-out');
+  var authIn=document.getElementById('auth-in');
+  if(!authOut||!authIn)return;
+  authOut.style.cssText='display:none !important';
+  authIn.style.cssText='display:block !important';
+  document.getElementById('auth-who').textContent='Angemeldet als: '+user.displayName;
+  var pill=document.getElementById('auth-pill');if(pill)pill.style.display='';
+  var disp=document.getElementById('auth-disp');if(disp)disp.textContent=user.displayName.split(' ')[0];
+  var sb=document.getElementById('save-btn');if(sb)sb.style.display='';
+};
+function googleLogin(){if(window.FB)window.FB.signIn().catch(e=>showMsg('Login fehlgeschlagen','#ef4444'));}
+function googleLogout(){if(window.FB)window.FB.signOut();}
+function skipAuth(){
+  var nameInput=document.getElementById('shop-name-input');
+  var name=nameInput?nameInput.value.trim():'';
+  if(!name){showMsg('❗ Bitte Laden-Namen eingeben!','#f97316');return;}
+  SHOP_DEFS[0].name=name;
+  startFresh();
+}
+async function startWithSave(){
+  if(!currentUser){startFresh();return;}
+  try{
+    var data=await window.FB.load(currentUser.uid);
+    if(data){loadGameState(data);showScreen('gscr');showMsg('💾 Spielstand geladen!','#22c55e');}
+    else{startFresh();}
+  }catch(e){startFresh();}
+}
+function startFresh(){initGame();showScreen('gscr');}
+async function saveGame(){
+  if(!currentUser){showMsg('❗ Bitte anmelden!','#f97316');return;}
+  try{
+    var data=exportGameState();
+    await window.FB.save(currentUser.uid,data);
+    showMsg('💾 Gespeichert!','#22c55e');
+  }catch(e){showMsg('Fehler beim Speichern','#ef4444');}
+}
+
+function exportGameState(){
+  return{G,BED,BSTERNE,BANZ,TIP_TOTAL,TOTAL_EINNAHMEN,tag,ownedShops,currentShopId,
+    stammkunden,STATS,currentTheme,
+    achievements:ACHIEVEMENTS.map(function(a){return{id:a.id,done:a.done};}),
+    shopMA:Object.keys(shopMA).reduce(function(o,k){o[k]=shopMA[k];return o;},{}),
+    shopGeduld:shopGeduld};
+}
+function loadGameState(d){
+  G=d.G||0;BED=d.BED||0;BSTERNE=d.BSTERNE||0;BANZ=d.BANZ||0;
+  TIP_TOTAL=d.TIP_TOTAL||0;TOTAL_EINNAHMEN=d.TOTAL_EINNAHMEN||0;
+  tag=d.tag||1;ownedShops=d.ownedShops||['doener1'];currentShopId=d.currentShopId||'doener1';
+  stammkunden=d.stammkunden||{};STATS=d.STATS||STATS;
+  if(d.currentTheme)applyTheme(d.currentTheme);
+  if(d.achievements)d.achievements.forEach(function(a){var x=ACHIEVEMENTS.find(function(x){return x.id===a.id;});if(x)x.done=a.done;});
+  if(d.shopMA)Object.keys(d.shopMA).forEach(function(k){shopMA[k]=d.shopMA[k];});
+  if(d.shopGeduld)shopGeduld=d.shopGeduld;
+  initGame(true);
+}
+
+// ========= INIT =========
+window.onload=function(){
+  canvas=document.getElementById('mc');ctx=canvas.getContext('2d');
+  spawnFlags();
+  renderThemes();
+  if(window.FB){}else{setTimeout(function(){if(!window.FB)document.getElementById('auth-out').innerHTML='<button class="btn" onclick="skipAuth()">Spielen (offline)</button>';},2000);}
+};
+
+function initGame(fromLoad){
+  SHOP_DEFS.forEach(function(s){
+    if(!shopKunden[s.id])shopKunden[s.id]=[];
+    if(!shopMA[s.id])shopMA[s.id]=[];
+    if(!shopGeduld[s.id])shopGeduld[s.id]=1;
+    if(!lastSpawn[s.id])lastSpawn[s.id]=Date.now();
+  });
+  if(!fromLoad){
+    tag=1;dayTick=0;phaseIdx=0;tagEin=0;tagKunden=0;
+    G=0;BED=0;BSTERNE=0;BANZ=0;TIP_TOTAL=0;TOTAL_EINNAHMEN=0;
+    isRush=false;rushTimer=0;werbungTicks=0;perfektStreak=0;stammkunden={};
+    ACHIEVEMENTS.forEach(function(a){a.done=false;});
+    STATS={totalDays:0,totalRevenue:0,totalCustomers:0,bestDay:0,totalTip:0,rushSurvived:0};
+  }
+  // Spawn initial customers
+  ownedShops.forEach(function(sid){
+    if(shopKunden[sid].length===0){shopKunden[sid].push(neuerKunde(sid));shopKunden[sid].push(neuerKunde(sid));}
+  });
+  clearTimers();
+  timers.push(setInterval(tickGeduld,600));
+  timers.push(setInterval(tickDay,1000));
+  timers.push(setInterval(spawnKunden,1000));
+  timers.push(setInterval(maLoop,1800));
+  updateHeader();renderMap();renderWarte();renderShopTab();renderMA();renderAch();renderStats();
+  updateDayBar();updateWetter();
+  document.getElementById('shop-title').textContent=getShopDef(currentShopId).ico+' '+getShopDef(currentShopId).name;
+  document.getElementById('ma-laden-name').textContent=getShopDef(currentShopId).name;
+  naechsterKunde();
+}
+
+function clearTimers(){timers.forEach(clearInterval);timers=[];}
+function getShopDef(id){return SHOP_DEFS.find(function(s){return s.id===id;})||SHOP_DEFS[0];}
+function addGeld(n){G+=n;TOTAL_EINNAHMEN+=Math.max(0,n);document.getElementById('sg').textContent=G;}
+function updateHeader(){document.getElementById('sg').textContent=G;document.getElementById('stag').textContent=tag;document.getElementById('sb').textContent=BED;}
+
+// ========= SCREEN / TABS =========
+function showScreen(id){
+  document.querySelectorAll('.scr').forEach(function(e){e.classList.remove('on');});
+  var el=document.getElementById(id);if(el)el.classList.add('on');
+  if(id==='sscr')document.getElementById('sscr').style.display='flex';
+  else document.getElementById('sscr').style.display='none';
+}
+function showTab(t,el){
+  document.querySelectorAll('.tp').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
+  var tp=document.getElementById('tp-'+t);if(tp)tp.classList.add('on');
+  if(el)el.classList.add('on');
+  if(t==='personal')renderMA();
+  if(t==='shop')renderShopTab();
+  if(t==='ach')renderAch();
+  if(t==='stats')renderStats();
+}
+
+// ========= MENU =========
+function openMenu(){paused=true;document.getElementById('pause-info').textContent='Tag '+tag+' | '+G+' CHF';document.getElementById('menu-ov').classList.add('on');}
+function closeMenu(){paused=false;document.getElementById('menu-ov').classList.remove('on');}
+function neustarten(){document.getElementById('menu-ov').classList.remove('on');clearTimers();ownedShops=['doener1'];shopKunden={};shopMA={};shopGeduld={};lastSpawn={};aktivKundeId=null;phase='warten';prepItems=[];prepIdx=0;document.getElementById('cbox').innerHTML='';document.getElementById('abtns').innerHTML='';document.getElementById('itabs').innerHTML='';initGame(false);showMsg('🔄 Neugestartet!','#f97316');}
+function zuStartmenu(){document.getElementById('menu-ov').classList.remove('on');clearTimers();ownedShops=['doener1'];shopKunden={};shopMA={};shopGeduld={};lastSpawn={};aktivKundeId=null;phase='warten';prepItems=[];prepIdx=0;document.getElementById('cbox').innerHTML='';document.getElementById('abtns').innerHTML='';document.getElementById('itabs').innerHTML='';showScreen('sscr');document.getElementById('sscr').style.display='flex';}
+
+// ========= MAP =========
+function openMap(){document.getElementById('map-ov').classList.add('on');renderMap();}
+function closeMap(){document.getElementById('map-ov').classList.remove('on');}
+function renderMap(){
+  var el=document.getElementById('map-grid');el.innerHTML='';
+  SHOP_DEFS.forEach(function(s){
+    var owned=ownedShops.indexOf(s.id)>=0;
+    var isActive=currentShopId===s.id;
+    var div=document.createElement('div');
+    div.className='msc'+(owned?' ow':'')+(isActive?' ac':'')+((!owned&&G<s.cost)?' lk':'');
+    var maCount=shopMA[s.id]?shopMA[s.id].length:0;
+    div.innerHTML='<div style="font-size:34px;margin-bottom:4px">'+s.ico+'</div>'
+      +'<div style="font-weight:bold;font-size:12px;color:var(--acc2)">'+s.name+'</div>'
+      +'<div style="font-size:10px;color:var(--txt2);margin:3px 0">📍 '+s.district+'</div>'
+      +'<div style="font-size:10px;color:var(--txt2)">'+s.foods.join(', ')+'</div>'
+      +(owned?'<div style="font-size:10px;color:var(--grn2);margin-top:3px">'+( isActive?'✅ Aktiv':'✔ Besitz | 👨‍🍳 '+maCount)+'</div>'
+              :'<div style="font-size:11px;color:var(--acc2);margin-top:4px;font-weight:bold">'+s.cost+' CHF</div>');
+    if(owned&&!isActive)div.onclick=(function(sid){return function(){switchShop(sid);};})(s.id);
+    else if(!owned&&G>=s.cost)div.onclick=(function(ss){return function(){openBuyShop(ss);};})(s);
+    el.appendChild(div);
+  });
+}
+function openBuyShop(s){
+  buyingShopId=s.id;
+  document.getElementById('buy-ico').textContent=s.ico;
+  document.getElementById('buy-name').textContent=s.name;
+  document.getElementById('buy-desc').textContent=s.desc+' Miete: '+s.miete+' CHF/Tag.';
+  document.getElementById('buy-price').textContent=s.cost+' CHF';
+  document.getElementById('buy-confirm').disabled=G<s.cost;
+  document.getElementById('buy-ov').classList.add('on');
+}
+function closeBuyOv(){document.getElementById('buy-ov').classList.remove('on');buyingShopId=null;}
+function confirmBuyShop(){
+  if(!buyingShopId)return;
+  var s=getShopDef(buyingShopId);
+  if(G<s.cost){showMsg('❌ Zu wenig CHF!','#ef4444');return;}
+  G-=s.cost;ownedShops.push(buyingShopId);
+  if(!shopKunden[buyingShopId])shopKunden[buyingShopId]=[];
+  if(!shopMA[buyingShopId])shopMA[buyingShopId]=[];
+  if(!shopGeduld[buyingShopId])shopGeduld[buyingShopId]=1;
+  shopKunden[buyingShopId].push(neuerKunde(buyingShopId));
+  TOTAL_SHOPS_BOUGHT++;
+  if(TOTAL_SHOPS_BOUGHT>=2)checkAch('shop2');
+  if(TOTAL_SHOPS_BOUGHT>=3)checkAch('shop3');
+  updateHeader();renderMap();closeBuyOv();
+  showMsg('🎉 '+s.name+' gekauft!','#22c55e');
+}
+function switchShop(sid){
+  currentShopId=sid;aktivKundeId=null;phase='warten';
+  prepItems=[];prepIdx=0;
+  document.getElementById('abtns').innerHTML='';
+  document.getElementById('itabs').innerHTML='';
+  document.getElementById('cbox').innerHTML='';
+  var sd=getShopDef(sid);
+  document.getElementById('shop-title').textContent=sd.ico+' '+sd.name;
+  document.getElementById('ma-laden-name').textContent=sd.name;
+  resetPrep();renderWarte();closeMap();
+  addChat('🏪 Wechsel zu '+sd.name,'ms');
+  naechsterKunde();
+}
+
+// ========= DAY SYSTEM =========
+function tickDay(){
+  if(paused)return;
+  dayTick++;
+  var pct=(dayTick/DAY_LEN)*100;
+  document.getElementById('dpf').style.width=Math.min(pct,100)+'%';
+  var pi=Math.min(3,Math.floor((dayTick/DAY_LEN)*4));
+  if(pi!==phaseIdx){phaseIdx=pi;addChat('🕐 '+PHASES[pi].name,'ms');}
+  document.getElementById('phase-lbl').textContent=PHASES[phaseIdx].name;
+  var rem=DAY_LEN-dayTick;
+  document.getElementById('phase-time').textContent=Math.floor(rem/60)+':'+(rem%60<10?'0':'')+rem%60;
+  if(isRush){rushTimer--;document.getElementById('rushlbl').textContent='🔥 RUSH '+rushTimer+'s';if(rushTimer<=0){isRush=false;document.getElementById('rushlbl').textContent='';STATS.rushSurvived++;checkAch('rush');}}
+  if(!isRush&&phaseIdx===1&&rnd(1,120)===1)startRush();
+  if(werbungTicks>0){werbungTicks--;document.getElementById('adlbl').textContent='📣 Werbung '+werbungTicks+'s';if(werbungTicks===0)document.getElementById('adlbl').textContent='';}
+  if(dayTick>=DAY_LEN)endDay();
+}
+function startRush(){isRush=true;rushTimer=40;addChat('🔥 RUSH HOUR! Viele Kunden!','ms');showMsg('🔥 Rush Hour!','#ef4444');}
+function updateDayBar(){document.getElementById('dpf').style.width='0%';}
+function updateWetter(){
+  wetterIdx=rnd(0,3);
+  var w=WETTER[wetterIdx];
+  document.getElementById('wlbl').textContent=w.ico+' '+w.name;
+  if(w.bonus>1.2)addChat(w.ico+' '+w.name+' – mehr Kunden!','ms');
+}
+function endDay(){
+  paused=true;
+  STATS.totalDays++;STATS.totalRevenue+=tagEin;STATS.totalCustomers+=tagKunden;
+  if(tagEin>STATS.bestDay)STATS.bestDay=tagEin;
+  var totalMiete=ownedShops.reduce(function(s,sid){return s+(getShopDef(sid).miete||50);},0);
+  var netto=tagEin-totalMiete;
+  G=Math.max(0,G-totalMiete);
+  document.getElementById('abr-tag').textContent=tag;
+  document.getElementById('abr-txt').innerHTML=
+    '<div>👥 Bedient: <b style="color:var(--grn2)">'+tagKunden+'</b></div>'+
+    '<div>💰 Einnahmen: <b style="color:var(--grn2)">+'+tagEin+' CHF</b></div>'+
+    '<div>🏠 Miete ('+ownedShops.length+' Läden): <b style="color:var(--red2)">-'+totalMiete+' CHF</b></div>'+
+    '<div style="border-top:1px solid var(--bdr);margin-top:6px;padding-top:6px">📊 Netto: <b style="color:'+(netto>=0?'var(--grn2)':'var(--red2)')+'">'+netto+' CHF</b></div>'+
+    '<div style="margin-top:5px;font-size:11px;color:var(--txt2)">💰 Gesamt: '+G+' CHF | 📅 Tag '+tag+'</div>';
+  document.getElementById('dayend-ov').classList.add('on');
+  if(tag>=5)checkAch('tag5');if(tag>=15)checkAch('tag15');if(tag>=30)checkAch('tag30');
+}
+function nextDay(){
+  document.getElementById('dayend-ov').classList.remove('on');
+  tag++;dayTick=0;phaseIdx=0;tagEin=0;tagKunden=0;
+  document.getElementById('stag').textContent=tag;
+  updateWetter();updateDayBar();paused=false;
+  showMsg('☀️ Tag '+tag+' beginnt!','#22c55e');
+}
+
+// ========= SPAWN =========
+function spawnKunden(){
+  if(paused)return;
+  var now=Date.now();
+  ownedShops.forEach(function(sid){
+    var ph=PHASES[phaseIdx];
+    var wBonus=WETTER[wetterIdx].bonus;
+    var rushM=isRush?2.5:1;
+    var werbM=werbungTicks>0?1.6:1;
+    var interval=ph.spawnBase/(ph.mult*wBonus*rushM*werbM);
+    if(now-lastSpawn[sid]>=interval){
+      lastSpawn[sid]=now;
+      shopKunden[sid].push(neuerKunde(sid));
+      if(sid===currentShopId)renderWarte();
+    }
+  });
+}
+
+// ========= KUNDEN =========
+function neuerKunde(sid){
+  var sd=getShopDef(sid);var foods=sd.foods;
+  var items=genItems(foods);
+  var name=pick(NAMEN);
+  var isVIP=rnd(1,25)===1;
+  var isStamm=(stammkunden[name]||0)>=3;
+  return{id:++idC,name:name,emoji:pick(EMOJIS),items:items,geduld:isVIP?50:100,assigned:false,wartezeit:0,vip:isVIP,stamm:isStamm};
+}
+function genItems(foods){
+  var has=function(f){return foods.indexOf(f)>=0;};
+  if(!has('doener')&&!has('pizza')&&!has('pide')&&!has('lahmacun')&&has('bakery')){
+    var n=rnd(1,2);var r=[];for(var i=0;i<n;i++)r.push(genBakery());if(has('getraenk')&&rnd(0,1))r.push(genGT());return r;
+  }
+  if(!has('doener')&&!has('pizza')&&has('icecream')){
+    var r=[genIcecream()];if(has('getraenk')&&rnd(0,1))r.push(genGT());return r;
+  }
+  var roll=rnd(0,9);var items=[];
+  if(has('pide')&&roll===0){items=[genPide()];if(has('getraenk')&&rnd(0,1))items.push(genGT());}
+  else if(has('lahmacun')&&roll===1){items=[genLahmacun()];if(has('getraenk')&&rnd(0,1))items.push(genGT());}
+  else if(roll<4&&has('doener')){items=[genDoener()];}
+  else if(roll<6&&has('pizza')){items=[genPizza()];}
+  else if(roll<7&&has('getraenk')){items=[genGT()];}
+  else if(has('doener')){items=[genDoener()];if(has('getraenk'))items.push(genGT());}
+  else items=[genDoener()];
+  return items.length?items:[has('doener')?genDoener():genBakery()];
+}
+function genDoener(){var bk=Object.keys(BROTE),sk=Object.keys(SOSSEN),zk=Object.keys(ZUTATEN);var pool=zk.slice(),z=[],n=rnd(2,4);for(var i=0;i<n;i++){var x=rnd(0,pool.length-1);z.push(pool.splice(x,1)[0]);}return{typ:'doener',brot:pick(bk),soss:pick(sk),scharf:rnd(0,1)===1,zutaten:z};}
+function genPizza(){return{typ:'pizza',pizza:pick(Object.keys(PIZZAS)),groesse:pick(['klein','mittel','gross'])};}
+function genPide(){return{typ:'pide',pide:pick(Object.keys(PIDE))};}
+function genLahmacun(){return{typ:'lahmacun',stueck:pick([3,5,7])};}
+function genGT(){return{typ:'getraenk',getraenk:pick(Object.keys(GETRAENKE))};}
+function genBakery(){return{typ:'bakery',item:pick(Object.keys(BAKERY)),qty:rnd(1,3)};}
+function genIcecream(){return{typ:'icecream',flavor:pick(Object.keys(ICECREAM)),scoops:pick([1,2,3])};}
+
+function itemPreis(it){
+  if(it.typ==='doener')return BROTE[it.brot].preis;
+  if(it.typ==='pizza')return PIZZAS[it.pizza].preis[it.groesse];
+  if(it.typ==='pide')return PIDE[it.pide].preis;
+  if(it.typ==='lahmacun')return LAHMACUN_P[it.stueck];
+  if(it.typ==='getraenk')return GETRAENKE[it.getraenk].preis;
+  if(it.typ==='bakery')return BAKERY[it.item].preis*it.qty;
+  if(it.typ==='icecream')return ICESCOOPS_P[it.scoops]+(ICECREAM[it.flavor].preis-4);
+  return 0;
+}
+function itemLabel(it){
+  if(it.typ==='doener')return BROTE[it.brot].emoji+' '+BROTE[it.brot].name+(it.scharf?' 🌶️':'');
+  if(it.typ==='pizza')return PIZZAS[it.pizza].emoji+' '+PIZZAS[it.pizza].name+' '+it.groesse;
+  if(it.typ==='pide')return PIDE[it.pide].emoji+' '+PIDE[it.pide].name;
+  if(it.typ==='lahmacun')return '🫓 Lahmacun x'+it.stueck;
+  if(it.typ==='getraenk')return GETRAENKE[it.getraenk].emoji+' '+GETRAENKE[it.getraenk].name;
+  if(it.typ==='bakery')return BAKERY[it.item].emoji+' '+BAKERY[it.item].name+' x'+it.qty;
+  if(it.typ==='icecream')return ICECREAM[it.flavor].emoji+' '+ICECREAM[it.flavor].name+' '+it.scoops+'x';
+  return '?';
+}
+function itemSummary(it){
+  if(it.typ==='doener')return BROTE[it.brot].emoji+BROTE[it.brot].name+' '+SOSSEN[it.soss].emoji+(it.scharf?' 🌶️':'')+it.zutaten.map(function(z){return ZUTATEN[z]?ZUTATEN[z].emoji:'';}).join('');
+  return itemLabel(it);
+}
+function itemVergleich(order,prep){
+  if(order.typ==='doener'){var g=3+order.zutaten.length,r=0;if(prep.brot===order.brot)r++;if(prep.soss===order.soss)r++;if(!!prep.scharf===!!order.scharf)r++;order.zutaten.forEach(function(z){if(prep.zutaten&&prep.zutaten.indexOf(z)>=0)r++;});return{r:r,g:g};}
+  if(order.typ==='pizza')return{r:(prep.pizza===order.pizza?1:0)+(prep.groesse===order.groesse?1:0),g:2};
+  if(order.typ==='pide')return{r:prep.pide===order.pide?1:0,g:1};
+  if(order.typ==='lahmacun')return{r:prep.stueck===order.stueck?1:0,g:1};
+  if(order.typ==='getraenk')return{r:prep.getraenke&&prep.getraenke.indexOf(order.getraenk)>=0?1:0,g:1};
+  if(order.typ==='bakery')return{r:(prep.bkItem===order.item?1:0)+(prep.bkQty===order.qty?1:0),g:2};
+  if(order.typ==='icecream')return{r:(prep.icFlavor===order.flavor?1:0)+(prep.icScoops===order.scoops?1:0),g:2};
+  return{r:0,g:1};
+}
+
+// ========= WARTESCHLANGE =========
+function renderWarte(){
+  var el=document.getElementById('wlist');el.innerHTML='';
+  var ks=shopKunden[currentShopId]||[];
+  if(!ks.length){el.innerHTML='<span style="color:var(--txt2);font-size:10px">Niemand wartet.</span>';return;}
+  ks.forEach(function(k){
+    var div=document.createElement('div');
+    var pct=k.geduld,col=pct>60?'#22c55e':pct>30?'#f59e0b':'#ef4444';
+    div.className='wk'+(k.id===aktivKundeId?' ak':k.assigned?' as':k.vip?' vp':k.stamm?' st':'');
+    div.innerHTML='<b>'+(k.vip?'👑 ':k.stamm?'💚 ':'')+k.emoji+' '+k.name+'</b>'+(k.assigned?' 👨‍🍳':'')+
+      '<div style="font-size:9px;color:var(--txt2)">'+k.items.map(itemLabel).join(' + ')+'</div>'+
+      '<div style="font-size:9px;color:var(--txt2)">⏱️ '+Math.ceil(k.wartezeit)+'s</div>'+
+      '<div class="gb"><div class="gf" style="width:'+pct+'%;background:'+col+'"></div></div>';
+    if(!k.assigned)(function(kk){div.onclick=function(){selectKunde(kk);};})(k);
+    el.appendChild(div);
+  });
+}
+function selectKunde(k){
+  if(k.assigned)return;
+  if(phase==='zubereiten'){showMsg('❗ Erst aktuellen Kunden fertig!','#f97316');return;}
+  aktivKundeId=k.id;phase='hallo';renderWarte();
+  if(k.vip)addChat('👑 VIP '+k.name+' betritt den Laden!','ms');
+  else if(k.stamm)addChat('💚 Stammkunde '+k.name+' ist wieder da!','ms');
+  else addChat(k.emoji+' '+k.name+' betritt den Laden.','ms');
+  addChat('Hallo! 😊','mk',k.emoji+' '+k.name);
+  setAntworten([
+    {text:'👋 Was darf\'s sein?',fn:function(){frageBestellung(k);}},
+    {text:'😐 Moment bitte.',fn:function(){addChat('Einen Moment!','mi');addChat('Ok...','mk',k.emoji+' '+k.name);}}
+  ]);
+}
+
+// ========= GEDULD =========
+function tickGeduld(){
+  if(paused)return;
+  ownedShops.forEach(function(sid){
+    var ks=shopKunden[sid];var mult=shopGeduld[sid]||1;
+    for(var i=ks.length-1;i>=0;i--){
+      ks[i].wartezeit+=0.6;
+      if(ks[i].id===aktivKundeId&&!ks[i].assigned){
+        ks[i].geduld-=1.4*mult;
+        if(ks[i].geduld<=0){addChat('😤 '+ks[i].name+' weg!','ms');showMsg('😤 '+ks[i].name+' gegangen!','#ef4444');ks.splice(i,1);aktivKundeId=null;phase='warten';document.getElementById('abtns').innerHTML='';renderWarte();naechsterKunde();continue;}
+      }else if(ks[i].assigned){ks[i].geduld-=1.0*mult;if(ks[i].geduld<=0)ks.splice(i,1);}
+    }
+  });
+  if(!paused)renderWarte();
+}
+
+// ========= GESPRÄCH =========
+function naechsterKunde(){
+  if(phase==='zubereiten')return;
+  var ks=shopKunden[currentShopId]||[];
+  if(!aktivKundeId&&ks.length>0){
+    var k=null;for(var i=0;i<ks.length;i++){if(!ks[i].assigned){k=ks[i];break;}}
+    if(k)setTimeout(function(){var ks2=shopKunden[currentShopId]||[];var k2=null;for(var i=0;i<ks2.length;i++){if(!ks2[i].assigned&&!aktivKundeId){k2=ks2[i];break;}}if(k2)selectKunde(k2);},700);
+  }
+}
+function frageBestellung(k){
+  addChat('👋 Was darf\'s sein?','mi');
+  setTimeout(function(){
+    addChat('Ich möchte: '+k.items.map(itemLabel).join(', '),'mk',k.emoji+' '+k.name);
+    var doeners=k.items.filter(function(x){return x.typ==='doener';});
+    if(doeners.length>0)setAntworten([{text:'🫓 Brot für Döner 1?',fn:function(){frageBrot(k,0);}}]);
+    else setAntworten([{text:'✅ Alles klar!',fn:function(){bestellungFertig(k);}}]);
+  },400);
+}
+function frageBrot(k,di){
+  var d=k.items.filter(function(x){return x.typ==='doener';});
+  addChat('Welches Brot für Döner '+(di+1)+'?','mi');
+  setTimeout(function(){addChat(BROTE[d[di].brot].emoji+' '+BROTE[d[di].brot].name,'mk',k.emoji+' '+k.name);setAntworten([{text:'Soße?',fn:function(){frageSoss(k,di);}}]);},350);
+}
+function frageSoss(k,di){
+  var d=k.items.filter(function(x){return x.typ==='doener';});
+  addChat('Mit welcher Soße?','mi');
+  setTimeout(function(){var s=SOSSEN[d[di].soss];addChat(s.emoji+' '+(d[di].soss==='keine'?'Keine':s.name)+(d[di].scharf?' + Scharf!':''),'mk',k.emoji+' '+k.name);setAntworten([{text:'Zutaten?',fn:function(){frageZutaten(k,di);}}]);},350);
+}
+function frageZutaten(k,di){
+  var d=k.items.filter(function(x){return x.typ==='doener';});
+  addChat('Welche Zutaten?','mi');
+  setTimeout(function(){
+    addChat(d[di].zutaten.map(function(z){return ZUTATEN[z]?ZUTATEN[z].emoji+' '+ZUTATEN[z].name:'';}).join(', '),'mk',k.emoji+' '+k.name);
+    var ndi=di+1;
+    if(ndi<d.length)setAntworten([{text:'Brot für Döner '+(ndi+1)+'?',fn:function(){frageBrot(k,ndi);}}]);
+    else setAntworten([{text:'✅ Alles klar!',fn:function(){bestellungFertig(k);}}]);
+  },350);
+}
+function bestellungFertig(k){
+  addChat('Alles klar!','mi');
+  var d=document.createElement('div');d.className='msu';
+  d.textContent='📋 '+k.items.map(function(it,i){return(i+1)+'.'+itemSummary(it);}).join(' | ');
+  document.getElementById('cbox').appendChild(d);document.getElementById('cbox').scrollTop=9999;
+  addChat('Danke! 😄','mk',k.emoji+' '+k.name);
+  phase='zubereiten';setAntworten([]);addChat('👇 Zubereiten! Timer läuft!','ms');
+  k.geduld=100;
+  prepItems=k.items.map(function(it){return{typ:it.typ,fleisch:false,brot:null,soss:null,scharf:false,zutaten:[],pizza:null,groesse:null,pide:null,stueck:null,getraenke:[],bkItem:null,bkQty:null,icFlavor:null,icScoops:null};});
+  prepIdx=0;switchPrepTab(0);
+}
+
+// ========= PREP TABS =========
+function switchPrepTab(idx){
+  prepIdx=idx;var it=prepItems[idx];
+  document.querySelectorAll('.btn.xs.on').forEach(function(b){b.classList.remove('on');});
+  var spb=document.getElementById('spb');if(spb){spb.classList.remove('on');spb.textContent='🔪 Fleisch schneiden';}
+  var sb=document.getElementById('schb');if(sb)sb.classList.remove('on');
+  ['sd','sp','spi','sl','sgt','sbk','sic'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+  var sec={doener:'sd',pizza:'sp',pide:'spi',lahmacun:'sl',getraenk:'sgt',bakery:'sbk',icecream:'sic'}[it.typ];
+  if(sec){var e=document.getElementById(sec);if(e)e.style.display='block';}
+  var titles={doener:'🔪 Döner '+(idx+1),pizza:'🍕 Pizza',pide:'🥙 Pide',lahmacun:'🫓 Lahmacun',getraenk:'🥤 Getränke',bakery:'🥐 Backware',icecream:'🍦 Eis'};
+  document.getElementById('ptitle').textContent=titles[it.typ]||'🔪 Zubereiten';
+  if(it.fleisch&&spb){spb.classList.add('on');spb.textContent='✅ Geschnitten';}
+  if(it.scharf&&sb)sb.classList.add('on');
+  renderItemTabs();drawPrep();
+}
+function renderItemTabs(){
+  var el=document.getElementById('itabs');el.innerHTML='';
+  if(prepItems.length<=1)return;
+  prepItems.forEach(function(it,i){
+    var btn=document.createElement('button');
+    btn.className='btn xs'+(i===prepIdx?' on':'');
+    var lbl={doener:'🥙'+(i+1),pizza:'🍕',pide:'🥙P',lahmacun:'🫓',getraenk:'🥤',bakery:'🥐',icecream:'🍦'}[it.typ]||'?';
+    btn.textContent=lbl;
+    (function(ii){btn.onclick=function(){if(phase==='zubereiten')switchPrepTab(ii);};})(i);
+    el.appendChild(btn);
+  });
+}
+function chkPrep(){if(phase!=='zubereiten'){showMsg('❗ Erst Kunden befragen!','#f97316');return false;}return true;}
+function schneideFleisch(){if(!chkPrep())return;prepItems[prepIdx].fleisch=true;var b=document.getElementById('spb');if(b){b.classList.add('on');b.textContent='✅ Geschnitten';}drawPrep();}
+function setBrot(id,btn){if(!chkPrep())return;prepItems[prepIdx].brot=id;document.querySelectorAll('#sd .brow:nth-child(1) .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function setSoss(id,btn){if(!chkPrep())return;prepItems[prepIdx].soss=id;document.querySelectorAll('#ssbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function toggleScharf(btn){if(!chkPrep())return;prepItems[prepIdx].scharf=!prepItems[prepIdx].scharf;btn.classList.toggle('on',prepItems[prepIdx].scharf);drawPrep();}
+function toggleZ(id,btn){if(!chkPrep())return;var p=prepItems[prepIdx],i=p.zutaten.indexOf(id);if(i>=0){p.zutaten.splice(i,1);btn.classList.remove('on');}else{p.zutaten.push(id);btn.classList.add('on');}drawPrep();}
+function setPizza(id,btn){if(!chkPrep())return;prepItems[prepIdx].pizza=id;document.querySelectorAll('#pzbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function setGroesse(id,btn){if(!chkPrep())return;prepItems[prepIdx].groesse=id;document.querySelectorAll('#grbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function setPide(id,btn){if(!chkPrep())return;prepItems[prepIdx].pide=id;document.querySelectorAll('#pibtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function setLahmacun(n,btn){if(!chkPrep())return;prepItems[prepIdx].stueck=n;document.querySelectorAll('#lmbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function toggleGT(id,btn){if(!chkPrep())return;var p=prepItems[prepIdx],i=p.getraenke.indexOf(id);if(i>=0){p.getraenke.splice(i,1);btn.classList.remove('on');}else{p.getraenke.push(id);btn.classList.add('on');}drawPrep();}
+function setBakery(id,btn){if(!chkPrep())return;prepItems[prepIdx].bkItem=id;document.querySelectorAll('#bkbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function setIcecream(id,btn){if(!chkPrep())return;prepItems[prepIdx].icFlavor=id;document.querySelectorAll('#icbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+function setIceScoops(n,btn){if(!chkPrep())return;prepItems[prepIdx].icScoops=n;document.querySelectorAll('#icscbtn .btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');drawPrep();}
+
+function servieren(){
+  if(phase!=='zubereiten'){showMsg('❗ Erst befragen!','#f97316');return;}
+  var ks=shopKunden[currentShopId]||[];
+  var k=null;for(var i=0;i<ks.length;i++){if(ks[i].id===aktivKundeId){k=ks[i];break;}}
+  if(!k){showMsg('❗ Kein aktiver Kunde!','#f97316');return;}
+  for(var i=0;i<prepItems.length;i++){
+    var p=prepItems[i];
+    if(p.typ==='doener'&&(!p.fleisch||!p.brot||!p.soss)){showMsg('❌ Döner '+(i+1)+' unvollständig!','#ef4444');return;}
+    if(p.typ==='pizza'&&(!p.pizza||!p.groesse)){showMsg('❌ Pizza fehlt!','#ef4444');return;}
+    if(p.typ==='pide'&&!p.pide){showMsg('❌ Pide-Sorte fehlt!','#ef4444');return;}
+    if(p.typ==='lahmacun'&&!p.stueck){showMsg('❌ Lahmacun-Anzahl fehlt!','#ef4444');return;}
+    if(p.typ==='getraenk'&&!p.getraenke.length){showMsg('❌ Getränk fehlt!','#ef4444');return;}
+    if(p.typ==='bakery'&&!p.bkItem){showMsg('❌ Backware fehlt!','#ef4444');return;}
+    if(p.typ==='icecream'&&(!p.icFlavor||!p.icScoops)){showMsg('❌ Eis unvollständig!','#ef4444');return;}
+  }
+  var totalR=0,totalG=0;
+  k.items.forEach(function(ord,i){var res=itemVergleich(ord,prepItems[i]||{typ:ord.typ});totalR+=res.r;totalG+=res.g;});
+  var pct=totalR/totalG,stars=pct>=0.9?3:pct>=0.6?2:1;
+  var preis=k.items.reduce(function(s,it){return s+itemPreis(it);},0);
+  if(k.vip)preis=Math.round(preis*2);
+  if(k.stamm)preis=Math.round(preis*1.25);
+  var tip=0;
+  if(stars===3){tip=rnd(0,1)===0?rnd(1,k.vip?10:5):0;}
+  else if(stars===2&&rnd(0,3)===0){tip=1;}
+  if(k.stamm&&stars===3)tip+=2;
+  TIP_TOTAL+=tip;STATS.totalTip+=tip;
+  tagEin+=preis+tip;tagKunden++;
+  addGeld(preis+tip);BED++;BSTERNE+=stars;BANZ++;
+  stammkunden[k.name]=(stammkunden[k.name]||0)+1;
+  if(stars===3){perfektStreak++;if(perfektStreak>=5)checkAch('perfekt');}else{perfektStreak=0;}
+  updateHeader();updateBew();
+  // Check achievements
+  if(BED>=1)checkAch('first');if(BED>=10)checkAch('bed10');if(BED>=50)checkAch('bed50');if(BED>=100)checkAch('bed100');if(BED>=500)checkAch('bed500');
+  if(G>=500)checkAch('g500');if(G>=2000)checkAch('g2000');if(G>=10000)checkAch('g10000');
+  if(k.vip)checkAch('vip');if(k.stamm)checkAch('stamm');
+  if(TIP_TOTAL>=100)checkAch('tip100');
+  if(k.items.some(function(x){return x.typ==='bakery';}))checkAch('bakery');
+  if(k.items.some(function(x){return x.typ==='icecream';}))checkAch('ice');
+  var totalMA=Object.values(shopMA).reduce(function(a,b){return a+b.length;},0);
+  if(totalMA>=1)checkAch('ma');if(totalMA>=5)checkAch('ma5');
+  var rc=[['Perfekt! 😍','Genau so!','Super! 👍'],['Fast! 🙂','Geht so.','Ok.'],['Falsch... 😕','Naja...','Nicht richtig.']];
+  addChat(rc[3-stars][rnd(0,2)]+(tip>0?' Danke! 🙏 (+'+tip+' TG)':''),'mk',k.emoji+' '+k.name);
+  showMsg('⭐'.repeat(stars)+' +'+(preis+tip)+' CHF'+(k.vip?' (VIP)':'')+(k.stamm?' (Stamm)':''),stars===3?'#22c55e':stars===2?'#f59e0b':'#f97316');
+  setTimeout(function(){
+    addChat(k.emoji+' '+k.name+' verlässt den Laden.','ms');
+    shopKunden[currentShopId]=ks.filter(function(x){return x.id!==k.id;});
+    aktivKundeId=null;prepItems=[];prepIdx=0;phase='warten';
+    document.getElementById('abtns').innerHTML='';document.getElementById('itabs').innerHTML='';
+    resetPrep();renderWarte();naechsterKunde();
+  },1200);
+}
+
+function resetPrep(){
+  var spb=document.getElementById('spb');if(spb){spb.classList.remove('on');spb.textContent='🔪 Fleisch schneiden';}
+  var sb=document.getElementById('schb');if(sb)sb.classList.remove('on');
+  document.querySelectorAll('#pbox .btn.on').forEach(function(b){b.classList.remove('on');});
+  ['sd','sp','spi','sl','sgt','sbk','sic'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+  var sd=document.getElementById('sd');if(sd)sd.style.display='block';
+  if(ctx)ctx.clearRect(0,0,145,155);
+}
+
+// ========= MITARBEITER =========
+function maLoop(){
+  if(paused)return;
+  ownedShops.forEach(function(sid){
+    var mas=shopMA[sid]||[];var ks=shopKunden[sid]||[];
+    mas.forEach(function(ma){
+      if(ma.status==='frei'){
+        var k=null;for(var i=0;i<ks.length;i++){if(!ks[i].assigned&&ks[i].id!==aktivKundeId){k=ks[i];break;}}
+        if(k){k.assigned=true;ma.kunde=k;ma.status='befragen';ma.fortschritt=0;
+          ma.prepItems=k.items.map(function(it){
+            var p={typ:it.typ,fleisch:false,brot:null,soss:null,scharf:false,zutaten:[],pizza:null,groesse:null,pide:null,stueck:null,getraenke:[],bkItem:null,bkQty:null,icFlavor:null,icScoops:null};
+            if(it.typ==='doener'){p.brot=it.brot;p.soss=it.soss;p.fleisch=true;p.scharf=it.scharf||false;p.zutaten=it.zutaten.slice();}
+            else if(it.typ==='pizza'){p.pizza=it.pizza;p.groesse=it.groesse;}
+            else if(it.typ==='pide'){p.pide=it.pide;}
+            else if(it.typ==='lahmacun'){p.stueck=it.stueck;}
+            else if(it.typ==='getraenk'){p.getraenke=[it.getraenk];}
+            else if(it.typ==='bakery'){p.bkItem=it.item;p.bkQty=it.qty;}
+            else if(it.typ==='icecream'){p.icFlavor=it.flavor;p.icScoops=it.scoops;}
+            return p;});}
+      } else if(ma.status==='befragen'){
+        ma.fortschritt+=rnd(12,22)*(ma.speedMult||1);
+        if(ma.fortschritt>=100){ma.status='zubereiten';ma.fortschritt=0;}
+      } else if(ma.status==='zubereiten'){
+        ma.fortschritt+=rnd(7,15)*(ma.speedMult||1);
+        if(ma.fortschritt>=100){
+          var k=ma.kunde;var totalR=0,totalG=0;
+          k.items.forEach(function(ord,i){var res=itemVergleich(ord,ma.prepItems[i]||{typ:ord.typ});totalR+=res.r;totalG+=res.g;});
+          var stars=totalR/totalG>=0.9?3:totalR/totalG>=0.6?2:1;
+          var preis=k.items.reduce(function(s,it){return s+itemPreis(it);},0);
+          var tip=stars===3&&rnd(0,2)===0?rnd(1,3):0;
+          tagEin+=preis+tip;tagKunden++;
+          addGeld(preis+tip);BED++;BSTERNE+=stars;BANZ++;updateHeader();updateBew();
+          ma.xp=(ma.xp||0)+1;
+          if(ma.xp>=(ma.level||1)*8){ma.level=(ma.level||1)+1;ma.speedMult=Math.min(3,+((ma.speedMult||1)+0.15).toFixed(2));if(sid===currentShopId)showMsg('📈 '+ma.name+' Level '+(ma.level)+'!','#7c3aed');}
+          if(sid===currentShopId)showMsg('👨‍🍳 '+ma.name+': '+'⭐'.repeat(stars)+' +'+(preis+tip)+' CHF','#7c3aed');
+          shopKunden[sid]=ks.filter(function(x){return x.id!==k.id;});
+          ma.status='frei';ma.kunde=null;ma.fortschritt=0;ma.prepItems=[];
+          if(sid===currentShopId)renderWarte();
+        }
+      }
+    });
+  });
+  if(document.getElementById('tp-personal').classList.contains('on'))renderMA();
+}
+
+function renderMA(){
+  var el=document.getElementById('magrid');
+  var mas=shopMA[currentShopId]||[];
+  if(!mas.length){el.innerHTML='<p style="color:var(--txt2);font-size:11px">Keine Mitarbeiter. Im Shop kaufen!</p>';return;}
+  el.innerHTML='';
+  mas.forEach(function(ma){
+    var card=document.createElement('div');card.className='mac';
+    var st=ma.status==='frei'?'😴 Wartet':ma.status==='befragen'?'💬 Befragen...':'🔪 Zubereiten...';
+    var q=ma.fehler===0?'⭐⭐⭐':ma.fehler===1?'⭐⭐':'⭐';
+    var lv=ma.level||1;var xp=ma.xp||0;var xpNeed=lv*8;
+    card.innerHTML='<div style="font-size:11px;font-weight:bold;color:var(--pur2);margin-bottom:3px">'+ma.emoji+' '+ma.name+' <span style="font-size:9px">'+q+' Lv.'+lv+'</span></div>'
+      +'<div style="font-size:10px;color:var(--txt2);margin-bottom:2px">'+st+(ma.kunde?' – '+ma.kunde.name:'')+'</div>'
+      +(ma.status!=='frei'?'<div class="mab"><div class="mabf" style="width:'+ma.fortschritt+'%"></div></div>':'')
+      +'<div style="font-size:9px;color:var(--grn2)">⚡ x'+(ma.speedMult||1).toFixed(2)+' | XP '+xp+'/'+xpNeed+'</div>';
+    var row=document.createElement('div');row.style.cssText='display:flex;gap:4px;margin-top:5px;';
+    var ub=document.createElement('button');ub.className='btn xs';ub.textContent=(ma.speedMult||1)>=3?'✅ Max':'⚡ Upgrade (25)';ub.disabled=(ma.speedMult||1)>=3||G<25;
+    (function(m){ub.onclick=function(){if(G<25||(m.speedMult||1)>=3)return;G-=25;m.speedMult=Math.min(3,+((m.speedMult||1)+.5).toFixed(2));updateHeader();renderMA();showMsg('⚡ '+m.name+' schneller!','#22c55e');};})(ma);
+    var fb=document.createElement('button');fb.className='btn xs d';fb.textContent='🔥 Feuern';
+    (function(m){fb.onclick=function(){shopMA[currentShopId]=shopMA[currentShopId].filter(function(x){return x.id!==m.id;});renderMA();showMsg('👋 '+m.name+' entlassen.','#ef4444');};})(ma);
+    row.appendChild(ub);row.appendChild(fb);card.appendChild(row);el.appendChild(card);
+  });
+}
+
+// ========= SHOP TAB =========
+function renderShopTab(){
+  var el=document.getElementById('sgrid');el.innerHTML='';
+  var sd=getShopDef(currentShopId);
+  var mas=shopMA[currentShopId]||[];
+  var maCost=MA_PREISE[Math.min(mas.length,MA_PREISE.length-1)];
+  mkCard(el,'👨‍🍳','Mitarbeiter','Auto-bedient Kunden.',maCost,G>=maCost,function(){
+    if(G<maCost)return;G-=maCost;
+    var ma={id:++maIdC,name:pick(MA_NAMEN),emoji:pick(MA_EMOJIS),status:'frei',kunde:null,fortschritt:0,fehler:rnd(0,2),speedMult:1,level:1,xp:0,prepItems:[]};
+    shopMA[currentShopId].push(ma);updateHeader();renderShopTab();renderMA();checkAch('ma');
+    var totalMA=Object.keys(shopMA).reduce(function(a,k){return a+shopMA[k].length;},0);
+    if(totalMA>=5)checkAch('ma5');
+    showMsg('👨‍🍳 '+ma.name+' eingestellt!','#7c3aed');
+  });
+  mkCard(el,'⏱️','Geduld-Upgrade','Kunden warten 25% länger.',35,G>=35&&(shopGeduld[currentShopId]||1)>0.25,function(){
+    if(G<35)return;G-=35;shopGeduld[currentShopId]=Math.max(0.25,(shopGeduld[currentShopId]||1)-.25);updateHeader();renderShopTab();showMsg('⏱️ Kunden geduldiger!','#22c55e');
+  });
+  mkCard(el,'📣','Werbung (90s)','Mehr Kunden für 90 Sek.',50,G>=50&&werbungTicks===0,function(){
+    if(G<50)return;G-=50;werbungTicks=90;updateHeader();renderShopTab();showMsg('📣 Werbung läuft!','#22c55e');
+  });
+  mkCard(el,'🔧','Küche upgraden','Mitarbeiter +20% schneller.',150,G>=150,function(){
+    if(G<150)return;G-=150;(shopMA[currentShopId]||[]).forEach(function(m){m.speedMult=Math.min(3,+((m.speedMult||1)+.2).toFixed(2));});updateHeader();showMsg('🔧 Küche upgegrades!','#22c55e');
+  });
+}
+function mkCard(el,ico,title,desc,cost,enabled,fn){
+  var d=document.createElement('div');d.className='card';d.style.textAlign='center';
+  d.innerHTML='<div style="font-size:26px;margin-bottom:3px">'+ico+'</div><div style="color:var(--acc2);font-size:12px;font-weight:bold;margin-bottom:2px">'+title+'</div><p style="font-size:10px;color:var(--txt2);margin-bottom:6px">'+desc+'</p><div style="font-size:11px;color:var(--acc2);margin-bottom:6px">'+cost+' CHF</div>';
+  var b=document.createElement('button');b.className='btn xs g';b.textContent='Kaufen';b.disabled=!enabled;b.onclick=fn;
+  d.appendChild(b);el.appendChild(d);
+}
+
+// ========= ACHIEVEMENTS =========
+function checkAch(id){
+  var a=ACHIEVEMENTS.find(function(x){return x.id===id;});
+  if(!a||a.done)return;
+  a.done=true;showAchPop(a);
+  if(document.getElementById('tp-ach').classList.contains('on'))renderAch();
+}
+function showAchPop(a){
+  var p=document.getElementById('ap');
+  document.getElementById('ap-ico').textContent=a.ico;
+  document.getElementById('ap-name').textContent=a.name;
+  p.style.display='block';p.style.animation='none';
+  setTimeout(function(){p.style.animation='ap .4s ease';},10);
+  setTimeout(function(){p.style.display='none';},3500);
+}
+function renderAch(){
+  var el=document.getElementById('agrid');if(!el)return;
+  var done=ACHIEVEMENTS.filter(function(a){return a.done;}).length;
+  document.getElementById('ac-done').textContent=done;
+  document.getElementById('ac-tot').textContent=ACHIEVEMENTS.length;
+  el.innerHTML='';
+  ACHIEVEMENTS.forEach(function(a){
+    var d=document.createElement('div');d.className='acc'+(a.done?' ul':'');
+    d.innerHTML='<div style="font-size:24px;margin-bottom:3px">'+(a.done?a.ico:'🔒')+'</div>'
+      +'<div style="font-size:11px;font-weight:bold;color:'+(a.done?'#ffd700':'var(--txt2)')+';">'+(a.done?a.name:'???')+'</div>'
+      +'<div style="font-size:10px;color:var(--txt2);margin-top:2px">'+(a.done?a.desc:'Noch gesperrt')+'</div>';
+    el.appendChild(d);
+  });
+}
+
+// ========= THEMES =========
+function renderThemes(){
+  var el=document.getElementById('tgrid');if(!el)return;
+  el.innerHTML='';
+  THEMES.forEach(function(t){
+    var d=document.createElement('div');d.className='tcard'+(currentTheme===t.id?' on':'');
+    d.style.cssText='background:'+t.bg+';border-color:'+(currentTheme===t.id?'#ffd700':t.acc)+';';
+    d.innerHTML='<div style="font-size:24px;margin-bottom:4px">'+t.preview+'</div>'
+      +'<div style="font-size:11px;font-weight:bold;color:'+t.acc2+'">'+t.name+'</div>'
+      +'<div style="font-size:9px;color:'+t.acc+'">'+t.acc+'</div>';
+    (function(tid){d.onclick=function(){applyTheme(tid);};})(t.id);
+    el.appendChild(d);
+  });
+}
+function applyTheme(id){
+  currentTheme=id;
+  document.body.className=id==='default'?'':id;
+  renderThemes();
+  showMsg('🎨 Theme aktiviert!','#22c55e');
+}
+
+// ========= STATS =========
+function renderStats(){
+  var el=document.getElementById('statsbox');if(!el)return;
+  el.innerHTML='';
+  var items=[
+    ['💰','Gesamteinnahmen',TOTAL_EINNAHMEN+' CHF'],
+    ['👥','Kunden bedient',BED],
+    ['📅','Tage gespielt',STATS.totalDays],
+    ['🏆','Bester Tag',STATS.bestDay+' CHF'],
+    ['🙏','Trinkgeld total',TIP_TOTAL+' CHF'],
+    ['🔥','Rush Hours',STATS.rushSurvived],
+    ['🏪','Läden',ownedShops.length+'/'+SHOP_DEFS.length],
+    ['⭐','Ø Bewertung',BANZ>0?(BSTERNE/BANZ).toFixed(1)+'/3':'–'],
+    ['👨‍🍳','Mitarbeiter',Object.keys(shopMA).reduce(function(a,k){return a+shopMA[k].length;},0)],
+    ['🏅','Achievements',ACHIEVEMENTS.filter(function(a){return a.done;}).length+'/'+ACHIEVEMENTS.length],
+  ];
+  items.forEach(function(it){
+    var d=document.createElement('div');d.className='card';
+    d.innerHTML='<div style="font-size:20px;margin-bottom:3px">'+it[0]+'</div>'
+      +'<div style="font-size:11px;color:var(--txt2);margin-bottom:3px">'+it[1]+'</div>'
+      +'<div style="font-size:14px;font-weight:bold;color:var(--acc2)">'+it[2]+'</div>';
+    el.appendChild(d);
+  });
+}
+
+// ========= UTILS =========
+function updateBew(){
+  var el=document.getElementById('sbew');if(!el||!BANZ)return;
+  var avg=BSTERNE/BANZ,f=Math.round(avg);
+  el.textContent='⭐'.repeat(Math.min(f,3))+'☆'.repeat(Math.max(0,3-f))+' ('+avg.toFixed(1)+')';
+}
+function addChat(text,cls,name){
+  var box=document.getElementById('cbox');
+  var d=document.createElement('div');d.className=cls;
+  if(cls==='mk'&&name)d.innerHTML='<div class="kn">'+name+':</div>'+text;
+  else d.textContent=text;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function setAntworten(opts){
+  var el=document.getElementById('abtns');el.innerHTML='';
+  opts.forEach(function(o){var b=document.createElement('button');b.className='btn xs';b.textContent=o.text;b.onclick=o.fn;el.appendChild(b);});
+}
+function showMsg(text,color){
+  var m=document.getElementById('msg-t');m.textContent=text;m.style.background=color;m.style.display='block';
+  setTimeout(function(){m.style.display='none';},2500);
+}
+function spawnFlags(){
+  var cont=document.getElementById('flags');if(!cont)return;
+  function mk(){var f=document.createElement('div');var sz=rnd(20,42);var x=Math.random()*100;var dur=rnd(4,8);var rot=(Math.random()-.5)*40;f.style.cssText='position:absolute;left:'+x+'%;top:-60px;font-size:'+sz+'px;animation:flagfall '+dur+'s linear forwards;--r:'+rot+'deg;user-select:none;';f.textContent='🇹🇷';cont.appendChild(f);setTimeout(function(){f.remove();},(dur+2)*1000);}
+  for(var i=0;i<16;i++)setTimeout(mk,i*200);
+  setInterval(mk,400);
+}
+
+// ========= CANVAS =========
+function drawPrep(){
+  if(!ctx||!prepItems.length)return;
+  var it=prepItems[prepIdx];ctx.clearRect(0,0,145,155);
+  if(it.typ==='pizza')drawPizza(it);
+  else if(it.typ==='getraenk')drawGetraenk(it);
+  else if(it.typ==='pide')drawPideC(it);
+  else if(it.typ==='lahmacun')drawLahmacun(it);
+  else if(it.typ==='bakery')drawBakery(it);
+  else if(it.typ==='icecream')drawIcecream(it);
+  else drawDoener(it);
+}
+function rndS(s,r){var n=typeof s==='string'?s.charCodeAt(0):s;return((n*9301+49297)%233280/233280-.5)*r*2;}
+function drawDoener(it){
+  var cx=73,by=146,br=it.brot,so=it.soss,fl=it.fleisch,zt=it.zutaten,sch=it.scharf;
+  if(!br){ctx.fillStyle='#666';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('Kein Brot',cx,78);return;}
+  if(br==='teller')drawTellerC(cx,by-18,fl,so,zt);
+  else if(br==='durum')drawDurumC(cx,by,fl,so,zt);
+  else drawFladenC(cx,by,fl,so,zt);
+  if(sch){ctx.font='13px Arial';ctx.textAlign='center';ctx.fillText('🌶️',cx+46,by-48);}
+}
+function drawFladenC(cx,by,fl,so,zt){
+  var top=by-50;
+  ctx.fillStyle='#c8860a';ctx.beginPath();ctx.ellipse(cx,by,60,17,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#e8a020';ctx.beginPath();ctx.ellipse(cx,by-2,57,14,0,0,Math.PI);ctx.fill();
+  if(fl){for(var i=0;i<4;i++){var xo=(i-1.5)*11;ctx.fillStyle='#8B3a10';ctx.beginPath();ctx.ellipse(cx+xo,by-18+i*2,14,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c05520';ctx.beginPath();ctx.ellipse(cx+xo,by-20+i*2,11,3.5,0,0,Math.PI*2);ctx.fill();}}
+  drawZC(cx,by-28,51,zt);
+  if(so&&so!=='keine')drawSossC(cx,by-20,57,so);
+  ctx.fillStyle='#c8860a';ctx.beginPath();ctx.ellipse(cx,top+4,60,17,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e8a020';ctx.beginPath();ctx.ellipse(cx,top+5,57,14,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f0d080';for(var s=0;s<5;s++){ctx.beginPath();ctx.ellipse(cx-14+s*7+rndS(s,3),top+2+rndS(s+10,3),2.2,1,rndS(s+5,1),0,Math.PI*2);ctx.fill();}
+}
+function drawDurumC(cx,by,fl,so,zt){
+  ctx.fillStyle='#e8c870';ctx.beginPath();ctx.moveTo(14,by);ctx.lineTo(132,by);ctx.lineTo(123,by-70);ctx.lineTo(23,by-70);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d4a840';ctx.fillRect(14,by-6,118,8);
+  if(fl){for(var i=0;i<4;i++){ctx.fillStyle='#8B3a10';ctx.beginPath();ctx.ellipse(50+i*11,by-28,11,4.5,0.1,0,Math.PI*2);ctx.fill();}}
+  drawZC(cx,by-40,47,zt);if(so&&so!=='keine')drawSossC(cx,by-33,47,so);
+  ctx.fillStyle='#d4a840';ctx.beginPath();ctx.moveTo(23,by-70);ctx.lineTo(123,by-70);ctx.lineTo(119,by-78);ctx.lineTo(27,by-78);ctx.closePath();ctx.fill();
+}
+function drawTellerC(cx,ty,fl,so,zt){
+  ctx.fillStyle='#ddd';ctx.beginPath();ctx.ellipse(cx,ty,64,16,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f5e6b0';ctx.beginPath();ctx.ellipse(cx,ty-2,46,10,0,0,Math.PI*2);ctx.fill();
+  if(fl){for(var i=0;i<3;i++){ctx.fillStyle='#8B3a10';ctx.beginPath();ctx.ellipse(cx-12+i*12,ty-13,13,4.5,0,0,Math.PI*2);ctx.fill();}}
+  drawZC(cx,ty-18,42,zt);if(so&&so!=='keine')drawSossC(cx,ty-12,42,so);
+}
+function drawSossC(cx,y,w,so){
+  var s=SOSSEN[so];if(!s||!s.color)return;
+  ctx.globalAlpha=0.8;for(var i=0;i<5;i++){var xp=cx-w+i*(w*2/4)+rndS(i+20,7);ctx.fillStyle=s.color;ctx.beginPath();ctx.moveTo(xp,y);ctx.bezierCurveTo(xp-5,y+5,xp+5,y+9,xp,y+13);ctx.bezierCurveTo(xp-3,y+9,xp+3,y+6,xp,y);ctx.fill();}
+  ctx.strokeStyle=s.drip;ctx.lineWidth=2;ctx.globalAlpha=0.5;ctx.beginPath();ctx.moveTo(cx-w,y+3);ctx.bezierCurveTo(cx-w/2,y-2,cx+w/2,y+7,cx+w,y+2);ctx.stroke();ctx.globalAlpha=1;
+}
+function drawZC(cx,baseY,w,zt){
+  zt.forEach(function(zid,idx){
+    var z=ZUTATEN[zid];if(!z)return;var yoff=baseY-idx*5;
+    if(zid==='salat'||zid==='rotkraut'){for(var i=0;i<5;i++){var xp=cx-w+i*(w*2/4)+rndS(zid+i,5);ctx.fillStyle=z.color;ctx.beginPath();ctx.ellipse(xp,yoff+rndS(zid+i+5,4),12,4,rndS(zid+i+3,.5),0,Math.PI*2);ctx.fill();}}
+    else if(zid==='tomate'){for(var i=0;i<4;i++){var xp=cx-w+10+i*(w*2/3.5)+rndS(zid+i,5);ctx.fillStyle=z.color;ctx.beginPath();ctx.ellipse(xp,yoff+rndS(zid+i,3),11,4,0,0,Math.PI*2);ctx.fill();}}
+    else if(zid==='gurke'){for(var i=0;i<4;i++){var xp=cx-w+9+i*(w*2/3.5)+rndS(zid+i,4);ctx.fillStyle=z.color;ctx.beginPath();ctx.ellipse(xp,yoff+rndS(zid+i,3),10,4,0,0,Math.PI*2);ctx.fill();}}
+    else if(zid==='zwiebel'){for(var i=0;i<5;i++){var xp=cx-w+7+i*(w*2/4.2)+rndS(zid+i,5);ctx.fillStyle=z.color;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(xp,yoff+rndS(zid+i,3),4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}}
+    else if(zid==='mais'){for(var i=0;i<5;i++){var xp=cx-w+i*(w*2/4)+rndS(zid+i,5);ctx.fillStyle=z.color;ctx.beginPath();ctx.ellipse(xp,yoff+rndS(zid+i+5,3),9,4.5,0,0,Math.PI*2);ctx.fill();}}
+  });
+}
+function drawPizza(it){
+  var cx=73,cy=78,r=58,art=it.pizza;
+  ctx.fillStyle='#e8c060';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#c8901a';ctx.lineWidth=r*.13;ctx.beginPath();ctx.arc(cx,cy,r-3,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#c0321a';ctx.beginPath();ctx.arc(cx,cy,r*.82,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f5d060';ctx.beginPath();ctx.arc(cx,cy,r*.78,0,Math.PI*2);ctx.fill();
+  if(art==='margherita'){for(var i=0;i<6;i++){var a=i/6*Math.PI*2;ctx.fillStyle='#e03030';ctx.beginPath();ctx.arc(cx+Math.cos(a)*r*.5,cy+Math.sin(a)*r*.5,r*.11,0,Math.PI*2);ctx.fill();}}
+  else if(art==='salami'){for(var i=0;i<8;i++){var a=i/8*Math.PI*2;ctx.fillStyle='#8B0000';ctx.beginPath();ctx.arc(cx+Math.cos(a)*r*.52,cy+Math.sin(a)*r*.52,r*.12,0,Math.PI*2);ctx.fill();}}
+  else if(art==='vierkaese'){['#ffd54f','#fff8e1','#f4a22d','#b8860b'].forEach(function(kc,i){var a0=i/4*Math.PI*2,a1=(i+1)/4*Math.PI*2;ctx.fillStyle=kc;ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r*.8,a0,a1);ctx.closePath();ctx.fill();ctx.globalAlpha=1;});}
+  else if(art==='kebab'){for(var i=0;i<7;i++){var a=i/7*Math.PI*2;ctx.fillStyle='#8B3a10';ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*r*.5,cy+Math.sin(a)*r*.5,r*.13,r*.07,a,0,Math.PI*2);ctx.fill();}}
+  if(it.groesse){var sl={klein:'S',mittel:'M',gross:'L'};ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(cx,cy,r*.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold '+(r*.2)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sl[it.groesse],cx,cy);ctx.textBaseline='alphabetic';}
+}
+function drawGetraenk(it){
+  var cx=73,cy=78,art=it.getraenke&&it.getraenke[0];
+  if(!art){ctx.fillStyle='#666';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('Wählen',cx,cy);return;}
+  var g=GETRAENKE[art];
+  ctx.fillStyle='#ccc';ctx.beginPath();ctx.moveTo(cx-27,cy-46);ctx.lineTo(cx+27,cy-46);ctx.lineTo(cx+21,cy+44);ctx.lineTo(cx-21,cy+44);ctx.closePath();ctx.fill();
+  ctx.fillStyle=g.color;ctx.beginPath();ctx.moveTo(cx-25,cy-39);ctx.lineTo(cx+25,cy-39);ctx.lineTo(cx+19,cy+38);ctx.lineTo(cx-19,cy+38);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#aaa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+11,cy+38);ctx.lineTo(cx+17,cy-58);ctx.stroke();
+  ctx.font='18px Arial';ctx.textAlign='center';ctx.fillText(g.emoji,cx,cy+8);
+  ctx.font='10px Arial';ctx.fillStyle='#fff';ctx.fillText(g.name,cx,cy+28);
+}
+function drawPideC(it){
+  var cx=73,cy=78,art=it.pide;
+  ctx.fillStyle='#e8c060';ctx.beginPath();ctx.ellipse(cx,cy,60,25,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d4a830';ctx.beginPath();ctx.ellipse(cx,cy,55,20,0,0,Math.PI*2);ctx.fill();
+  if(art==='kebab'){ctx.fillStyle='#8B3a10';for(var i=0;i<5;i++){ctx.beginPath();ctx.ellipse(cx-20+i*10,cy+rndS(i,4),9,5,rndS(i+2,.3),0,Math.PI*2);ctx.fill();}}
+  else if(art==='sucuk'){ctx.fillStyle='#6a0000';for(var i=0;i<4;i++){ctx.beginPath();ctx.ellipse(cx-16+i*10,cy+rndS(i,3),10,5,.1,0,Math.PI*2);ctx.fill();}}
+  else if(art==='kaese'){ctx.fillStyle='#f5d060';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(cx,cy,50,17,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  ctx.fillStyle='#fff8e0';ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(cx,cy-3,15,8,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  if(!art){ctx.fillStyle='#666';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText('Sorte wählen',cx,cy+4);}
+  else{ctx.fillStyle='#fff';ctx.font='9px Arial';ctx.textAlign='center';ctx.fillText(PIDE[art].name,cx,cy+20);}
+}
+function drawLahmacun(it){
+  var cx=73,cy=78,n=it.stueck||0;
+  var offs=[[0,0],[4,-6],[-3,-12],[3,-18],[0,-24],[-3,-30],[3,-36]];
+  for(var i=Math.min(n,7)-1;i>=0;i--){
+    var ox=offs[i][0],oy=offs[i][1];
+    ctx.fillStyle='#e8c060';ctx.beginPath();ctx.ellipse(cx+ox,cy+oy,48,13,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c8321a';ctx.globalAlpha=.7;ctx.beginPath();ctx.ellipse(cx+ox,cy+oy,42,10,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  }
+  ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(n?'x'+n:'Anzahl?',cx,cy+40);
+}
+function drawBakery(it){
+  var cx=73,cy=78,item=it.bkItem;
+  ctx.clearRect(0,0,145,155);
+  if(!item){ctx.fillStyle='#666';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('Backware wählen',cx,cy);return;}
+  var b=BAKERY[item];
+  // Draw plate
+  ctx.fillStyle='#ddd';ctx.beginPath();ctx.ellipse(cx,cy+20,55,15,0,0,Math.PI*2);ctx.fill();
+  // Bakery item
+  if(item==='simit'){ctx.strokeStyle='#c8860a';ctx.lineWidth=14;ctx.beginPath();ctx.arc(cx,cy,30,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#e8a020';ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,30,0,Math.PI*2);ctx.stroke();}
+  else if(item==='borek'){ctx.fillStyle='#e8c060';ctx.beginPath();ctx.moveTo(cx-40,cy+15);ctx.lineTo(cx+40,cy+15);ctx.lineTo(cx+35,cy-20);ctx.lineTo(cx-35,cy-20);ctx.closePath();ctx.fill();ctx.fillStyle='#c8a040';ctx.beginPath();for(var i=0;i<5;i++){ctx.moveTo(cx-35+i*18,cy-20);ctx.lineTo(cx-35+i*18,cy+15);}ctx.stroke();}
+  else if(item==='pogaca'){ctx.fillStyle='#e8a020';ctx.beginPath();ctx.arc(cx,cy,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c8860a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,28,.5,2.6);ctx.stroke();}
+  else if(item==='baklava'){ctx.fillStyle='#e8c060';ctx.beginPath();ctx.moveTo(cx,cy-32);ctx.lineTo(cx+38,cy);ctx.lineTo(cx,cy+32);ctx.lineTo(cx-38,cy);ctx.closePath();ctx.fill();ctx.fillStyle='#8B6914';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-32);ctx.lineTo(cx,cy+32);ctx.moveTo(cx-38,cy);ctx.lineTo(cx+38,cy);ctx.stroke();}
+  ctx.fillStyle='#fff';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(b.emoji+' '+b.name+(it.bkQty?' x'+it.bkQty:''),cx,cy+40);
+}
+function drawIcecream(it){
+  var cx=73,cy=78,flv=it.icFlavor,scoops=it.icScoops||0;
+  ctx.clearRect(0,0,145,155);
+  // Cone
+  ctx.fillStyle='#e8c060';ctx.beginPath();ctx.moveTo(cx-22,cy+10);ctx.lineTo(cx+22,cy+10);ctx.lineTo(cx,cy+70);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#c8a040';ctx.lineWidth=1.5;
+  for(var i=0;i<4;i++){ctx.beginPath();ctx.moveTo(cx-22+i*11,cy+10);ctx.lineTo(cx-10+i*8,cy+70);ctx.stroke();}
+  var colors={vanilla:'#fffde0',schokolade:'#3d1a00',erdbeere:'#ff6b8a',pistazie:'#90ee90',mango:'#ffb347'};
+  var col=flv?colors[flv]:'#fffde0';
+  var scY=cy+8;
+  for(var s=0;s<scoops;s++){
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx+(s-Math.floor(scoops/2))*8,scY-s*28,22,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.arc(cx+(s-Math.floor(scoops/2))*8-6,scY-s*28-6,8,0,Math.PI*2);ctx.fill();
+  }
+  if(flv){ctx.fillStyle='#fff';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(ICECREAM[flv].emoji+' '+ICECREAM[flv].name+(scoops?' x'+scoops:''),cx,cy+85);}
+}
+</script>
+</body>
+</html>
